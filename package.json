@@ -1,0 +1,121 @@
+{
+  "name": "smarttracking-desktop",
+  "productName": "Smart Tracking",
+  "version": "v1.0.0",
+  "description": "Smart Tracking Project Scope & Progress Engine - Professional Windows Desktop Application",
+  "main": "electron/main.cjs",
+  "author": "Smart Tracking Engineering Team",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "npm run frontend:build && electron electron/main.cjs",
+    "dev": "npm run --prefix frontend dev",
+    "dev:desktop": "electron electron/main.cjs --dev",
+    "frontend:build": "npm run --prefix frontend build",
+    "backend:build": "\"C:\\Users\\450590\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" backend/build_backend.py",
+    "build:all": "npm run frontend:build && npm run backend:build",
+    "icons:generate": "\"C:\\Users\\450590\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" scripts/generate_icons.py",
+    "pack": "npm run frontend:build && npm run backend:build && electron-builder --dir",
+    "dist": "npm run frontend:build && npm run backend:build && electron-builder --win",
+    "dist:dir": "npm run frontend:build && npm run backend:build && electron-builder --dir",
+    "dist:installer": "npm run frontend:build && npm run backend:build && electron-builder --win nsis",
+    "dist:portable": "npm run frontend:build && npm run backend:build && electron-builder --win portable",
+    "dist:all": "npm run frontend:build && npm run backend:build && electron-builder --win nsis portable --dir",
+    "release:clean": "\"C:\\Users\\450590\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" scripts/build_release.py --no-bump",
+    "version:bump": "\"C:\\Users\\450590\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" scripts/build_release.py --bump-only",
+    "publish:win": "npm run frontend:build && npm run backend:build && electron-builder --win --publish always",
+    "publish:draft": "npm run frontend:build && npm run backend:build && electron-builder --win --publish onTagOrDraft"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.diatrack.desktop",
+    "productName": "Smart Tracking",
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "protocols": [
+      {
+        "name": "Smart Tracking Protocol",
+        "schemes": [
+          "smarttracking"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/dist/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "build/tray-icon.png",
+      "package.json",
+      "!**/*.map",
+      "!**/__pycache__/**",
+      "!**/tests/**"
+    ],
+    "extraResources": [
+      {
+        "from": "backend/dist_backend/diatrack-backend",
+        "to": "backend/diatrack-backend",
+        "filter": [
+          "**/*",
+          "!**/*.pdb",
+          "!**/*.lib",
+          "!**/*.pyi",
+          "!**/__pycache__/**",
+          "!**/tests/**"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "Smart Tracking",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Smart Tracking",
+      "artifactName": "Smart-Tracking-Setup.exe",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "uninstallDisplayName": "Smart Tracking ${version}",
+      "perMachine": false,
+      "differentialPackage": false
+    },
+    "portable": {
+      "artifactName": "Smart-Tracking-Portable.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "YOUR_GITHUB_USERNAME",
+        "repo": "smart-tracking",
+        "releaseType": "release",
+        "vPrefixedTagName": true
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

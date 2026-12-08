@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+venv/
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.env.local
+
+# Temp
+*.log
+.DS_Store
+
+
+node_modules/
+release/
+release_sync/
+dist/
+build/
+win-unpacked/
+
+*.exe
+*.blockmap
+latest.yml
