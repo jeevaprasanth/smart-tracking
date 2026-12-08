@@ -1,7 +1,7 @@
 {
   "name": "smarttracking-desktop",
   "productName": "Smart Tracking",
-  "version": "v1.0.0",
+  "version": "1.0.0",
   "description": "Smart Tracking Project Scope & Progress Engine - Professional Windows Desktop Application",
   "main": "electron/main.cjs",
   "author": "Smart Tracking Engineering Team",
@@ -108,7 +108,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "YOUR_GITHUB_USERNAME",
+        "owner": "jeevaprasanth",
         "repo": "smart-tracking",
         "releaseType": "release",
         "vPrefixedTagName": true
