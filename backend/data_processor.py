@@ -91,18 +91,29 @@ def _is_missing_scope_cell(val: Any) -> bool:
 
 def _extract_adjacent_scope_value(row: List[Any], label_col_idx: int) -> Tuple[Optional[float], bool]:
     """
-    Read the adjacent numeric cell to the right of a Scope label cell.
+    Read the adjacent numeric cell to the right of a Scope label cell (handling merged labels).
     Returns (parsed_value, is_usable_adjacent_cell).
     """
     if not row or label_col_idx + 1 >= len(row):
         return None, True
-    adj = row[label_col_idx + 1]
-    if isinstance(adj, str) and adj.strip() in (':', '=') and (label_col_idx + 2) < len(row):
-        adj = row[label_col_idx + 2]
-    parsed = parse_scope_value(adj)
-    if parsed is not None:
-        return parsed, True
-    if _is_missing_scope_cell(adj):
+
+    saw_missing = False
+    max_col = min(len(row), label_col_idx + 5)
+    for col_i in range(label_col_idx + 1, max_col):
+        cell = row[col_i]
+        if _is_ag_scope_label(cell) or _is_ug_scope_label(cell):
+            break
+        if isinstance(cell, str) and cell.strip() in (':', '='):
+            continue
+        parsed = parse_scope_value(cell)
+        if parsed is not None:
+            return parsed, True
+        if _is_missing_scope_cell(cell):
+            saw_missing = True
+            continue
+        return None, False
+
+    if saw_missing:
         return 0.0, True
     return None, False
 
@@ -134,8 +145,8 @@ def _extract_sheet_ag_ug_scope(raw_rows: List[List[Any]], header_row_idx: int) -
                     ug_found = True
                     ug_val = float(val) if val is not None else 0.0
 
-    # Fallback check within first 30 rows if neither label appeared above/on table header
-    if not ag_found and not ug_found and len(raw_rows) > top_limit:
+    # Fallback check within first 30 rows if either label did not appear above/on table header
+    if (not ag_found or not ug_found) and len(raw_rows) > top_limit:
         scan_limit = min(len(raw_rows), 30)
         for r_idx in range(top_limit, scan_limit):
             row = raw_rows[r_idx]
@@ -143,15 +154,13 @@ def _extract_sheet_ag_ug_scope(raw_rows: List[List[Any]], header_row_idx: int) -
                 continue
             for c_idx, cell_val in enumerate(row):
                 if not ag_found and _is_ag_scope_label(cell_val):
-                    adj = row[c_idx + 1] if (c_idx + 1) < len(row) else None
-                    val = parse_scope_value(adj)
-                    if val is not None:
+                    val, usable = _extract_adjacent_scope_value(row, c_idx)
+                    if val is not None and usable:
                         ag_found = True
                         ag_val = float(val)
                 elif not ug_found and _is_ug_scope_label(cell_val):
-                    adj = row[c_idx + 1] if (c_idx + 1) < len(row) else None
-                    val = parse_scope_value(adj)
-                    if val is not None:
+                    val, usable = _extract_adjacent_scope_value(row, c_idx)
+                    if val is not None and usable:
                         ug_found = True
                         ug_val = float(val)
 
@@ -679,25 +688,48 @@ class MultiProjectDataProcessor:
         missing_files = []
         files_info = []
         latest_mtime_dt = None
-        
+
+        # Index folder files so edits to original files in folder_path are also detected accurately
+        folder_index: Dict[str, str] = {}
+        if folder_clean and os.path.isdir(folder_clean):
+            try:
+                for root, _, fnames in os.walk(folder_clean):
+                    for fn in fnames:
+                        if not fn.startswith("~$") and fn.lower().endswith((".xlsx", ".xlsb", ".xls")):
+                            full_p = os.path.join(root, fn)
+                            if os.path.isfile(full_p):
+                                folder_index.setdefault(fn.lower(), full_p)
+            except Exception:
+                pass
+
         for fp in file_paths:
             clean_fp = fp.strip().strip('"').strip("'")
-            if not os.path.exists(clean_fp) or not os.path.isfile(clean_fp):
-                missing_files.append(os.path.basename(clean_fp) or clean_fp)
+            base_name = os.path.basename(clean_fp) or clean_fp
+            folder_src = folder_index.get(base_name.lower())
+            has_central = os.path.exists(clean_fp) and os.path.isfile(clean_fp)
+            has_folder_src = bool(folder_src and os.path.exists(folder_src) and os.path.isfile(folder_src))
+
+            if not has_central and not has_folder_src:
+                missing_files.append(base_name)
             else:
                 try:
-                    stat = os.stat(clean_fp)
+                    stat_candidates = []
+                    if has_central:
+                        stat_candidates.append((clean_fp, os.stat(clean_fp)))
+                    if has_folder_src and (not has_central or os.path.abspath(folder_src) != os.path.abspath(clean_fp)):
+                        stat_candidates.append((folder_src, os.stat(folder_src)))
+                    chosen_path, stat = max(stat_candidates, key=lambda item: item[1].st_mtime)
                     mtime_dt = datetime.fromtimestamp(stat.st_mtime, timezone.utc)
                     if latest_mtime_dt is None or mtime_dt > latest_mtime_dt:
                         latest_mtime_dt = mtime_dt
                     files_info.append({
-                        "file_name": os.path.basename(clean_fp),
-                        "file_path": clean_fp,
+                        "file_name": base_name,
+                        "file_path": chosen_path,
                         "file_size_mb": round(stat.st_size / (1024 * 1024), 2),
                         "modified_time": mtime_dt.isoformat()
                     })
                 except Exception:
-                    missing_files.append(os.path.basename(clean_fp) or clean_fp)
+                    missing_files.append(base_name)
 
         has_updates = False
         if last_refreshed_at and latest_mtime_dt:
@@ -1787,6 +1819,8 @@ class MultiProjectDataProcessor:
                 "source_file_path": file_path,
                 "file_name": file_name,
                 "file_size_mb": round(file_stat.st_size / (1024 * 1024), 2),
+                "file_mtime": file_stat.st_mtime,
+                "file_size": file_stat.st_size,
                 "records_count": file_records_count,
                 "column_availability": file_col_availability
             })
@@ -6898,6 +6932,33 @@ class MultiProjectDataProcessor:
 processor = MultiProjectDataProcessor()
 
 
+def _is_processor_fresh_for_files(proc: MultiProjectDataProcessor, target_paths: List[str]) -> bool:
+    """Return True only when processor holds the exact same files with unchanged mtime and size on disk."""
+    if not proc or not proc.is_loaded or not proc.loaded_files_meta or not target_paths:
+        return False
+    norm_targets = {os.path.normpath(p).lower(): p for p in target_paths if p}
+    if not norm_targets or len(proc.loaded_files_meta) != len(norm_targets):
+        return False
+    for meta in proc.loaded_files_meta:
+        fp = meta.get("file_path")
+        if not fp:
+            return False
+        norm_fp = os.path.normpath(fp).lower()
+        if norm_fp not in norm_targets:
+            return False
+        if not os.path.exists(fp) or not os.path.isfile(fp):
+            return False
+        try:
+            st = os.stat(fp)
+            if meta.get("file_mtime") is None or meta.get("file_size") is None:
+                return False
+            if st.st_mtime != meta.get("file_mtime") or st.st_size != meta.get("file_size"):
+                return False
+        except Exception:
+            return False
+    return True
+
+
 def compute_card_summary_for_files(
     file_paths: List[str],
     project_name: str,
@@ -6909,8 +6970,8 @@ def compute_card_summary_for_files(
 ) -> Dict[str, Any]:
     """
     Computes card summary for a saved dashboard from its Excel files on disk.
-    If global processor has these files loaded, queries it directly.
-    Otherwise creates an isolated processor instance, loads files, and returns summary.
+    If global processor has these files loaded AND unchanged on disk, queries it directly.
+    Otherwise creates an isolated processor instance, loads latest files, and returns summary.
     """
     empty_summary = {
         "users_count": None,
@@ -6935,17 +6996,15 @@ def compute_card_summary_for_files(
         return empty_summary
 
     global processor
-    if processor.is_loaded and processor.loaded_files_meta:
-        cur_paths = [f.get("file_path") for f in processor.loaded_files_meta]
-        if set(cur_paths) == set(valid_paths):
-            return processor.calculate_project_card_summary(
-                project_name,
-                manual_total_scope=manual_total_scope,
-                manual_ag_scope=manual_ag_scope,
-                manual_ug_scope=manual_ug_scope,
-                scope_source=scope_source,
-                filters=filters
-            )
+    if _is_processor_fresh_for_files(processor, valid_paths):
+        return processor.calculate_project_card_summary(
+            project_name,
+            manual_total_scope=manual_total_scope,
+            manual_ag_scope=manual_ag_scope,
+            manual_ug_scope=manual_ug_scope,
+            scope_source=scope_source,
+            filters=filters
+        )
 
     temp_proc = MultiProjectDataProcessor()
     try:
@@ -6989,13 +7048,20 @@ def compute_consolidated_progress_for_dashboard(dash: Dict[str, Any]) -> Dict[st
     Uses in-memory caching keyed by dashboard id and version/timestamp.
     """
     dash_id = dash.get("id")
+    fps = dash.get("file_paths") or []
+    file_sig = tuple(
+        (fp, os.path.getmtime(fp), os.path.getsize(fp)) if fp and os.path.exists(fp) else (fp, None, None)
+        for fp in fps
+    )
     cache_key = (
         dash_id,
+        file_sig,
         dash.get("updated_at"),
         dash.get("last_refreshed_at"),
         dash.get("manual_total_scope"),
         dash.get("manual_ag_scope"),
-        dash.get("manual_ug_scope")
+        dash.get("manual_ug_scope"),
+        dash.get("scope_source")
     )
     if cache_key in _spooling_progress_cache:
         cached = dict(_spooling_progress_cache[cache_key])
@@ -7006,14 +7072,13 @@ def compute_consolidated_progress_for_dashboard(dash: Dict[str, Any]) -> Dict[st
         cached["created_by_admin_name"] = cached["created_by"]
         return cached
 
-    fps = dash.get("file_paths") or []
     proj_name = dash.get("project_name") or dash.get("name") or ""
     flt = dash.get("filters") or {}
     ag_scope = dash.get("manual_ag_scope")
     ug_scope = dash.get("manual_ug_scope")
     tot_scope = dash.get("manual_total_scope")
     scope_src = (dash.get("scope_source") or "").strip().upper()
-    is_saved_manual = scope_src not in ("EXCEL", "") and (ag_scope is not None or ug_scope is not None or tot_scope is not None)
+    is_saved_manual = (scope_src == "MANUAL_OVERRIDE") and (ag_scope is not None or ug_scope is not None or tot_scope is not None)
     eff_s = (ag_scope or 0.0) + (ug_scope or 0.0) if (ag_scope is not None or ug_scope is not None) else tot_scope
 
     valid_paths = [fp for fp in fps if os.path.exists(fp)]
@@ -7031,26 +7096,24 @@ def compute_consolidated_progress_for_dashboard(dash: Dict[str, Any]) -> Dict[st
         q_manual_ag = ag_scope if is_saved_manual else None
         q_manual_ug = ug_scope if is_saved_manual else None
         q_scope_src = dash.get("scope_source") if is_saved_manual else "EXCEL"
-        if processor.is_loaded and processor.loaded_files_meta:
-            cur_paths = [f.get("file_path") for f in processor.loaded_files_meta]
-            if set(cur_paths) == set(valid_paths):
-                try:
-                    q_res = processor.query_project_dashboard(
-                        proj_name,
-                        manual_total_scope=q_manual_tot,
-                        manual_ag_scope=q_manual_ag,
-                        manual_ug_scope=q_manual_ug,
-                        scope_source=q_scope_src,
-                        revision_types=flt.get("revision_types"),
-                        ag_ugs=flt.get("ag_ugs"),
-                        field_markups=flt.get("field_markups"),
-                        spoolgen_statuses=flt.get("spoolgen_statuses"),
-                        checking_statuses=flt.get("checking_statuses"),
-                        ealps_statuses=flt.get("ealps_statuses"),
-                        issued_statuses=flt.get("issued_statuses")
-                    )
-                except Exception as e:
-                    logger.warning(f"Error querying project dashboard from global processor for {dash_id}: {e}")
+        if _is_processor_fresh_for_files(processor, valid_paths):
+            try:
+                q_res = processor.query_project_dashboard(
+                    proj_name,
+                    manual_total_scope=q_manual_tot,
+                    manual_ag_scope=q_manual_ag,
+                    manual_ug_scope=q_manual_ug,
+                    scope_source=q_scope_src,
+                    revision_types=flt.get("revision_types"),
+                    ag_ugs=flt.get("ag_ugs"),
+                    field_markups=flt.get("field_markups"),
+                    spoolgen_statuses=flt.get("spoolgen_statuses"),
+                    checking_statuses=flt.get("checking_statuses"),
+                    ealps_statuses=flt.get("ealps_statuses"),
+                    issued_statuses=flt.get("issued_statuses")
+                )
+            except Exception as e:
+                logger.warning(f"Error querying project dashboard from global processor for {dash_id}: {e}")
 
         if q_res is None:
             temp_proc = MultiProjectDataProcessor()

@@ -936,6 +936,7 @@ export default function App() {
                 manual_total_scope: savedScope?.totalScope ?? null,
                 manual_ag_scope: savedScope?.agScope ?? null,
                 manual_ug_scope: savedScope?.ugScope ?? null,
+                scope_source: (savedScope && (savedScope.agScope !== undefined || savedScope.ugScope !== undefined || savedScope.totalScope !== undefined)) ? 'MANUAL_OVERRIDE' : 'EXCEL',
                 access_type: 'all'
               })
             });
@@ -1191,7 +1192,7 @@ export default function App() {
       // 2. Set manual scopes (only when explicitly manually overridden; Excel scopes resolve dynamically)
       const isDashManual = Boolean(
         targetDash.is_manual_override ||
-        (targetDash.scope_source && String(targetDash.scope_source).toUpperCase() !== 'EXCEL')
+        (targetDash.scope_source && String(targetDash.scope_source).toUpperCase() === 'MANUAL_OVERRIDE')
       );
       const ag = isDashManual && targetDash.manual_ag_scope !== undefined && targetDash.manual_ag_scope !== null ? Number(targetDash.manual_ag_scope) : null;
       const ug = isDashManual && targetDash.manual_ug_scope !== undefined && targetDash.manual_ug_scope !== null ? Number(targetDash.manual_ug_scope) : null;
@@ -1435,6 +1436,11 @@ export default function App() {
         if (json.load_summary?.total_records !== undefined) setTotalRecords(json.load_summary.total_records);
         if (json.load_summary?.projects) setProjects(json.load_summary.projects);
         setDashboardData(data);
+        if (json.dashboard) {
+          const versionTime = json.dashboard.updated_at || json.dashboard.last_refreshed_at || json.dashboard.created_at;
+          if (versionTime) setLastLoadedVersion(versionTime);
+          setHasLiveUpdate(false);
+        }
         if (json.dashboard?.project_name) setActiveProject(json.dashboard.project_name);
         if (data.is_manual_override || data.scope_source === 'MANUAL_OVERRIDE') {
           setManualAgScope(data.manual_ag_scope ?? null);
@@ -2510,66 +2516,6 @@ export default function App() {
                         ? 'Updating DPR report...'
                         : 'Refreshing analytics...'}
                   </span>
-                </div>
-              )}
-              {/* Live Update Notification Banner */}
-              {hasLiveUpdate && (
-                <div style={{
-                  background: 'linear-gradient(90deg, rgba(59, 130, 246, 0.12) 0%, rgba(99, 102, 241, 0.12) 100%)',
-                  border: '1px solid rgba(59, 130, 246, 0.35)',
-                  borderRadius: '12px',
-                  padding: '12px 18px',
-                  marginBottom: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                  boxShadow: '0 4px 14px rgba(59, 130, 246, 0.08)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Sparkles size={17} style={{ color: '#2563EB', flexShrink: 0 }} />
-                    <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                      Updated project data is available from administrator.
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHasLiveUpdate(false);
-                        handleOpenSavedDashboard({ id: activeDashboardId });
-                      }}
-                      style={{
-                        background: 'linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)',
-                        color: '#FFFFFF',
-                        border: 'none',
-                        borderRadius: '8px',
-                        padding: '6px 14px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 8px rgba(37, 99, 235, 0.35)'
-                      }}
-                    >
-                      Reload Dashboard
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHasLiveUpdate(false)}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        cursor: 'pointer',
-                        padding: '4px',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}
-                      title="Dismiss"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
                 </div>
               )}
 

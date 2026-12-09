@@ -4,14 +4,19 @@ import { getCurrentFormattedDate } from '../utils/dateTime.js';
 import EditScopeModal from './EditScopeModal.jsx';
 
 
-export function formatIndianNumber(val) {
+export function formatIndianNumber(val, options = {}) {
   if (val === undefined || val === null || val === '') return '-';
   const s = String(val).trim().toLowerCase();
   if (['none', 'null', 'undefined', 'nan', '-', '--', '---', 'n/a', '(blank)'].includes(s)) return '-';
   const num = Number(val);
   if (isNaN(num)) return '-';
-  if (num === 0) return '0';
-  return Math.round(num).toLocaleString('en-IN');
+  const rounded = Math.round(num);
+  if (num === 0 || rounded === 0) return options.blankZero ? '' : '0';
+  return rounded.toLocaleString('en-IN');
+}
+
+export function formatTableNumber(val) {
+  return formatIndianNumber(val, { blankZero: true });
 }
 
 export function parseIndianNumber(str) {
@@ -503,7 +508,7 @@ export default function CpscDashboardTable({
                       fontSize: '14px'
                     }}
                   >
-                    {displayUgScope !== null && displayUgScope !== undefined ? formatIndianNumber(displayUgScope) : '-'}
+                    {displayUgScope !== null && displayUgScope !== undefined ? formatTableNumber(displayUgScope) : '-'}
                   </td>
 
                   {/* Fresh Label */}
@@ -515,10 +520,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_ug_fresh'}>
                       <td style={tdStyle()}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -533,10 +538,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_ug_rev'}>
                       <td style={tdStyle()}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -576,10 +581,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_ug_tot'}>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B' }}>
-                          {formatIndianNumber(totalIso)}
+                          {formatTableNumber(totalIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(totalInch)}
+                          {formatTableNumber(totalInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -627,7 +632,7 @@ export default function CpscDashboardTable({
                 </td>
 
                 <td style={{ ...tdStyle(), fontWeight: 800, color: '#047857', borderRight: '1.5px solid #CBD5E1' }}>
-                  {displayUgScope !== null && displayUgScope !== undefined ? formatIndianNumber(displayUgScope) : '-'}
+                  {displayUgScope !== null && displayUgScope !== undefined ? formatTableNumber(displayUgScope) : '-'}
                 </td>
 
                 <td style={{ ...tdStyle(), fontWeight: 800, color: '#065F46', borderRight: '2px solid #005691' }}>
@@ -641,10 +646,10 @@ export default function CpscDashboardTable({
                   return (
                     <React.Fragment key={act.key + '_ug_tot_c'}>
                       <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B' }}>
-                        {formatIndianNumber(totalIso)}
+                        {formatTableNumber(totalIso)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(totalInch)}
+                        {formatTableNumber(totalInch)}
                       </td>
                     </React.Fragment>
                   );
@@ -684,7 +689,7 @@ export default function CpscDashboardTable({
                       fontSize: '14px'
                     }}
                   >
-                    {displayAgScope !== null && displayAgScope !== undefined ? formatIndianNumber(displayAgScope) : '-'}
+                    {displayAgScope !== null && displayAgScope !== undefined ? formatTableNumber(displayAgScope) : '-'}
                   </td>
 
                   <td className="cell-fresh-label" style={{ ...tdStyle(), fontWeight: 700, color: '#111827', borderRight: '2px solid #005691' }}>
@@ -694,10 +699,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_ag_fresh'}>
                       <td style={tdStyle()}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -712,10 +717,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_ag_rev'}>
                       <td style={tdStyle()}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -755,10 +760,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_ag_tot'}>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985' }}>
-                          {formatIndianNumber(totalIso)}
+                          {formatTableNumber(totalIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(totalInch)}
+                          {formatTableNumber(totalInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -789,7 +794,7 @@ export default function CpscDashboardTable({
                 </td>
 
                 <td style={{ ...tdStyle(), fontWeight: 800, color: '#0284C7', borderRight: '1.5px solid #CBD5E1' }}>
-                  {displayAgScope !== null && displayAgScope !== undefined ? formatIndianNumber(displayAgScope) : '-'}
+                  {displayAgScope !== null && displayAgScope !== undefined ? formatTableNumber(displayAgScope) : '-'}
                 </td>
 
                 <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '2px solid #005691' }}>
@@ -803,10 +808,10 @@ export default function CpscDashboardTable({
                   return (
                     <React.Fragment key={act.key + '_ag_tot_c'}>
                       <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985' }}>
-                        {formatIndianNumber(totalIso)}
+                        {formatTableNumber(totalIso)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(totalInch)}
+                        {formatTableNumber(totalInch)}
                       </td>
                     </React.Fragment>
                   );
@@ -843,7 +848,7 @@ export default function CpscDashboardTable({
                       fontSize: '14px'
                     }}
                   >
-                    {isScopePersisted ? formatIndianNumber(displayTotalScope) : '-'}
+                    {isScopePersisted ? formatTableNumber(displayTotalScope) : '-'}
                   </td>
 
                   <td style={{ ...tdStyle(), fontWeight: 700, color: '#111827', borderRight: '2px solid #005691' }}>
@@ -857,10 +862,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_comb_fresh'}>
                         <td style={tdStyle()}>
-                          {formatIndianNumber(combFreshIso)}
+                          {formatTableNumber(combFreshIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(combFreshInch)}
+                          {formatTableNumber(combFreshInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -880,10 +885,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_comb_rev'}>
                         <td style={tdStyle()}>
-                          {formatIndianNumber(combRevIso)}
+                          {formatTableNumber(combRevIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(combRevInch)}
+                          {formatTableNumber(combRevInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -932,10 +937,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_ag_ug_tot'}>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E' }}>
-                          {formatIndianNumber(combinedIso)}
+                          {formatTableNumber(combinedIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(combinedInch)}
+                          {formatTableNumber(combinedInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -966,7 +971,7 @@ export default function CpscDashboardTable({
                 </td>
 
                 <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '1.5px solid #CBD5E1' }}>
-                  {isScopePersisted ? formatIndianNumber(displayTotalScope) : '-'}
+                  {isScopePersisted ? formatTableNumber(displayTotalScope) : '-'}
                 </td>
 
                 <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '2px solid #005691' }}>
@@ -988,10 +993,10 @@ export default function CpscDashboardTable({
                   return (
                     <React.Fragment key={act.key + '_ag_ug_tot_c'}>
                       <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E' }}>
-                        {formatIndianNumber(combinedIso)}
+                        {formatTableNumber(combinedIso)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(combinedInch)}
+                        {formatTableNumber(combinedInch)}
                       </td>
                     </React.Fragment>
                   );
@@ -1000,7 +1005,7 @@ export default function CpscDashboardTable({
             )}
 
             {/* ==================== 4. UG + AG ACTIVITY WISE PROGRESS % COMPLETED ==================== */}
-            <tr className="row-prog row-expander-hover" style={{ background: '#FFFDE7', fontWeight: 800, color: '#92400E', borderTop: '2px solid #CBD5E1' }}>
+            <tr className="row-prog row-expander-hover" style={{ background: '#FFC000', backgroundColor: '#FFC000', fontWeight: 800, color: '#000000', borderTop: '2px solid #CBD5E1' }}>
               <td
                 colSpan={4}
                 onClick={() => setIsProgressExpanded(prev => !prev)}
@@ -1011,7 +1016,9 @@ export default function CpscDashboardTable({
                   userSelect: 'none',
                   fontWeight: 800,
                   fontSize: '13px',
-                  color: '#92400E',
+                  color: '#000000',
+                  background: '#FFC000',
+                  backgroundColor: '#FFC000',
                   textAlign: 'left',
                   paddingLeft: '14px',
                   borderRight: '2px solid #005691'
@@ -1046,8 +1053,9 @@ export default function CpscDashboardTable({
                         ...tdStyle(),
                         fontWeight: 800,
                         fontSize: '13.5px',
-                        color: isActAvail ? '#92400E' : '#94A3B8',
-                        background: '#FFF9C4',
+                        color: '#000000',
+                        background: '#FFC000',
+                        backgroundColor: '#FFC000',
                         borderRight: '1px solid #CBD5E1'
                       }}
                     >
@@ -1058,8 +1066,9 @@ export default function CpscDashboardTable({
                         ...tdStyle(),
                         fontWeight: 800,
                         fontSize: '13.5px',
-                        color: isActAvail && isScopePersisted ? '#92400E' : '#94A3B8',
-                        background: '#FFF9C4',
+                        color: '#000000',
+                        background: '#FFC000',
+                        backgroundColor: '#FFC000',
                         borderRight: '1.5px solid #94A3B8'
                       }}
                     >
@@ -1192,10 +1201,10 @@ export default function CpscDashboardTable({
                 return (
                   <React.Fragment key={act.key + '_void'}>
                     <td style={{ ...tdStyle(), fontWeight: 700, color: '#0369A1' }}>
-                      {formatIndianNumber(voidIso)}
+                      {formatTableNumber(voidIso)}
                     </td>
                     <td style={{ ...tdStyle(), fontWeight: 700, color: '#0369A1', borderRight: '1.5px solid #94A3B8' }}>
-                      {formatIndianNumber(voidInch)}
+                      {formatTableNumber(voidInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1231,10 +1240,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_ug_void_row'}>
                         <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5' }}>
-                          {formatIndianNumber(isActAvail ? act.data.ug.void_deleted?.iso_count : null)}
+                          {formatTableNumber(isActAvail ? act.data.ug.void_deleted?.iso_count : null)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(isActAvail ? act.data.ug.void_deleted?.inchdia : null)}
+                          {formatTableNumber(isActAvail ? act.data.ug.void_deleted?.inchdia : null)}
                         </td>
                       </React.Fragment>
                     );
@@ -1267,10 +1276,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_ag_void_row'}>
                         <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF' }}>
-                          {formatIndianNumber(isActAvail ? act.data.ag.void_deleted?.iso_count : null)}
+                          {formatTableNumber(isActAvail ? act.data.ag.void_deleted?.iso_count : null)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(isActAvail ? act.data.ag.void_deleted?.inchdia : null)}
+                          {formatTableNumber(isActAvail ? act.data.ag.void_deleted?.inchdia : null)}
                         </td>
                       </React.Fragment>
                     );
@@ -1305,10 +1314,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_tot_void_row'}>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#0369A1', background: '#E0F4FF' }}>
-                          {formatIndianNumber(voidIso)}
+                          {formatTableNumber(voidIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#0369A1', background: '#E0F4FF', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(voidInch)}
+                          {formatTableNumber(voidInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -1318,7 +1327,7 @@ export default function CpscDashboardTable({
             )}
 
             {/* ==================== 6. UG + AG FRESH & REVISION & VOID ==================== */}
-            <tr className="row-grand-total row-expander-hover" style={{ background: '#FDE68A', fontWeight: 900, color: '#78350F', borderTop: '2px solid #D97706' }}>
+            <tr className="row-grand-total row-expander-hover" style={{ background: '#FFC000', backgroundColor: '#FFC000', fontWeight: 900, color: '#000000', borderTop: '2px solid #D97706' }}>
               <td
                 colSpan={4}
                 onClick={() => setIsGrandTotalExpanded(prev => !prev)}
@@ -1329,7 +1338,9 @@ export default function CpscDashboardTable({
                   userSelect: 'none',
                   fontWeight: 900,
                   fontSize: '13.5px',
-                  color: '#78350F',
+                  color: '#000000',
+                  background: '#FFC000',
+                  backgroundColor: '#FFC000',
                   textAlign: 'left',
                   paddingLeft: '14px',
                   borderRight: '2px solid #005691'
@@ -1360,11 +1371,11 @@ export default function CpscDashboardTable({
 
                 return (
                   <React.Fragment key={act.key + '_grand_total'}>
-                    <td style={{ ...tdStyle(), fontWeight: 900, color: '#78350F', fontSize: '13.5px' }}>
-                      {formatIndianNumber(grandIso)}
+                    <td style={{ ...tdStyle(), fontWeight: 900, color: '#000000', background: '#FFC000', backgroundColor: '#FFC000', fontSize: '13.5px' }}>
+                      {formatTableNumber(grandIso)}
                     </td>
-                    <td style={{ ...tdStyle(), fontWeight: 900, color: '#78350F', fontSize: '13.5px', borderRight: '1.5px solid #94A3B8' }}>
-                      {formatIndianNumber(grandInch)}
+                    <td style={{ ...tdStyle(), fontWeight: 900, color: '#000000', background: '#FFC000', backgroundColor: '#FFC000', fontSize: '13.5px', borderRight: '1.5px solid #94A3B8' }}>
+                      {formatTableNumber(grandInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1385,10 +1396,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_gt_ug_fresh'}>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.fresh?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -1404,10 +1415,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_gt_ug_rev'}>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.revision?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -1423,10 +1434,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_gt_ug_void'}>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.void_deleted?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.void_deleted?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#047857', background: '#ECFDF5', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.void_deleted?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ug.is_available !== false ? act.data.ug.void_deleted?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -1446,10 +1457,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_gt_ug_tot'}>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B', background: '#D1FAE5' }}>
-                          {formatIndianNumber(ugTotIso)}
+                          {formatTableNumber(ugTotIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B', background: '#D1FAE5', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(ugTotInch)}
+                          {formatTableNumber(ugTotInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -1467,10 +1478,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_gt_ag_fresh'}>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -1486,10 +1497,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_gt_ag_rev'}>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -1505,10 +1516,10 @@ export default function CpscDashboardTable({
                   {activityList.map((act) => (
                     <React.Fragment key={act.key + '_gt_ag_void'}>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.void_deleted?.iso_count : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.void_deleted?.iso_count : null)}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600, color: '#0284C7', background: '#F0F9FF', borderRight: '1.5px solid #94A3B8' }}>
-                        {formatIndianNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.void_deleted?.inchdia : null)}
+                        {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.void_deleted?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
@@ -1528,10 +1539,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_gt_ag_tot'}>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', background: '#E0F2FE' }}>
-                          {formatIndianNumber(agTotIso)}
+                          {formatTableNumber(agTotIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', background: '#E0F2FE', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(agTotInch)}
+                          {formatTableNumber(agTotInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -1553,10 +1564,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_gt_comb_fresh'}>
                         <td style={{ ...tdStyle(), fontWeight: 700, color: '#854D0E', background: '#FEF9C3' }}>
-                          {formatIndianNumber(combFreshIso)}
+                          {formatTableNumber(combFreshIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 700, color: '#854D0E', background: '#FEF9C3', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(combFreshInch)}
+                          {formatTableNumber(combFreshInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -1577,10 +1588,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_gt_comb_rev'}>
                         <td style={{ ...tdStyle(), fontWeight: 700, color: '#854D0E', background: '#FEF9C3' }}>
-                          {formatIndianNumber(combRevIso)}
+                          {formatTableNumber(combRevIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 700, color: '#854D0E', background: '#FEF9C3', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(combRevInch)}
+                          {formatTableNumber(combRevInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -1601,10 +1612,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_gt_comb_void'}>
                         <td style={{ ...tdStyle(), fontWeight: 700, color: '#854D0E', background: '#FEF9C3' }}>
-                          {formatIndianNumber(combVoidIso)}
+                          {formatTableNumber(combVoidIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 700, color: '#854D0E', background: '#FEF9C3', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(combVoidInch)}
+                          {formatTableNumber(combVoidInch)}
                         </td>
                       </React.Fragment>
                     );
@@ -1637,10 +1648,10 @@ export default function CpscDashboardTable({
                     return (
                       <React.Fragment key={act.key + '_gt_comb_tot'}>
                         <td style={{ ...tdStyle(), fontWeight: 900, color: '#78350F', background: '#FDE68A', fontSize: '13px' }}>
-                          {formatIndianNumber(grandIso)}
+                          {formatTableNumber(grandIso)}
                         </td>
                         <td style={{ ...tdStyle(), fontWeight: 900, color: '#78350F', background: '#FDE68A', fontSize: '13px', borderRight: '1.5px solid #94A3B8' }}>
-                          {formatIndianNumber(grandInch)}
+                          {formatTableNumber(grandInch)}
                         </td>
                       </React.Fragment>
                     );

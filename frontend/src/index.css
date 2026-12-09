@@ -3764,9 +3764,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-prog {
 
-  background: rgba(245, 158, 11, 0.20) !important;
+  background: #FFC000 !important;
 
-  color: #FCD34D !important;
+  color: #000000 !important;
 
 }
 
@@ -3774,9 +3774,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-prog td {
 
-  color: #FCD34D !important;
+  color: #000000 !important;
 
-  background: rgba(245, 158, 11, 0.20) !important;
+  background: #FFC000 !important;
 
 }
 
@@ -3802,9 +3802,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-grand-total {
 
-  background: rgba(217, 119, 6, 0.28) !important;
+  background: #FFC000 !important;
 
-  color: #FDE68A !important;
+  color: #000000 !important;
 
 }
 
@@ -3812,7 +3812,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-grand-total td {
 
-  color: #FDE68A !important;
+  color: #000000 !important;
+
+  background: #FFC000 !important;
 
 }
 

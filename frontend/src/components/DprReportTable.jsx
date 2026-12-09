@@ -8,15 +8,18 @@ import {
   formatDprDate
 } from '../utils/emailExportService.js';
 
-export function formatIndianNumber(val) {
+export function formatIndianNumber(val, options = {}) {
   if (val === undefined || val === null || val === '') return '-';
   const s = String(val).trim().toLowerCase();
   if (['none', 'null', 'undefined', 'nan', '-', '--', '---', 'n/a', '(blank)'].includes(s)) return '-';
   const num = Number(val);
   if (isNaN(num)) return '-';
-  if (num === 0) return '0';
-  return Math.round(num).toLocaleString('en-IN');
+  const rounded = Math.round(num);
+  if (num === 0 || rounded === 0) return options.blankZero ? '' : '0';
+  return rounded.toLocaleString('en-IN');
 }
+
+const formatDprCellNumber = (val) => formatIndianNumber(val, { blankZero: true });
 
 export function formatToDDMMMYYYY(dateStrOrObj) {
   if (!dateStrOrObj) return '-';
@@ -393,21 +396,21 @@ export default function DprReportTable({
     scopeRowBg: isDark ? 'rgba(2, 132, 199, 0.25)' : '#BDD7EE',
     scopeRowText: isDark ? '#BAE6FD' : '#1F4E79',
     scopeRowBorder: isDark ? '#0284C7' : '#2E75B6',
-    progRowBg: isDark ? 'rgba(234, 179, 8, 0.22)' : '#FFF2CC',
-    progRowText: isDark ? '#FDE047' : '#7F6000',
+    progRowBg: '#FFC000',
+    progRowText: '#000000',
     progRowBorder: isDark ? 'rgba(234, 179, 8, 0.35)' : '#FFE599',
     voidRowBg: isDark ? 'rgba(2, 132, 199, 0.18)' : '#DDEBF7',
     voidRowText: isDark ? '#7DD3FC' : '#1F4E79',
     voidRowBorder: isDark ? 'rgba(56, 189, 248, 0.3)' : '#BDD7EE',
-    finalRowBg: isDark ? 'rgba(202, 138, 4, 0.34)' : '#FFE699',
-    finalRowText: isDark ? '#FEF08A' : '#7F6000',
+    finalRowBg: '#FFC000',
+    finalRowText: '#000000',
     finalRowBorder: isDark ? '#EAB308' : '#CA8A04',
     dividerNavy: isDark ? '#0A1C30' : '#0F2744',
-    holdLabelBg: isDark ? 'rgba(220, 38, 38, 0.22)' : '#FCE4D6',
-    holdLabelText: isDark ? '#FCA5A5' : '#C00000',
+    holdLabelBg: '#FFC000',
+    holdLabelText: '#000000',
     holdBorder: isDark ? 'rgba(239, 68, 68, 0.3)' : '#F8CBAD',
-    fmpLabelBg: isDark ? 'rgba(217, 119, 6, 0.22)' : '#FFF2CC',
-    fmpLabelText: isDark ? '#FDBA74' : '#B25900',
+    fmpLabelBg: '#FFC000',
+    fmpLabelText: '#000000',
     fmpBorder: isDark ? 'rgba(249, 115, 22, 0.3)' : '#FFE599'
   };
 
@@ -1167,7 +1170,7 @@ export default function DprReportTable({
                   textAlign: 'center'
                 }}
               >
-                {displayUgScope !== null && displayUgScope !== undefined ? formatIndianNumber(displayUgScope) : '-'}
+                {displayUgScope !== null && displayUgScope !== undefined ? formatDprCellNumber(displayUgScope) : '-'}
               </td>
 
               {/* Fresh */}
@@ -1186,10 +1189,10 @@ export default function DprReportTable({
               {activityList.map((act) => (
                 <React.Fragment key={act.key + '_ug_fresh'}>
                   <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ug.fresh?.iso_count)}
+                    {formatDprCellNumber(act.data.ug.fresh?.iso_count)}
                   </td>
                   <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ug.fresh?.inchdia)}
+                    {formatDprCellNumber(act.data.ug.fresh?.inchdia)}
                   </td>
                 </React.Fragment>
               ))}
@@ -1214,10 +1217,10 @@ export default function DprReportTable({
               {activityList.map((act) => (
                 <React.Fragment key={act.key + '_ug_rev'}>
                   <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ug.revision?.iso_count)}
+                    {formatDprCellNumber(act.data.ug.revision?.iso_count)}
                   </td>
                   <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ug.revision?.inchdia)}
+                    {formatDprCellNumber(act.data.ug.revision?.inchdia)}
                   </td>
                 </React.Fragment>
               ))}
@@ -1263,10 +1266,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_ug_tot'}>
                     <td style={{ padding: '6px', border: cellBorder, fontWeight: 800, color: colors.totalGreenText }}>
-                      {formatIndianNumber(ugTotIso)}
+                      {formatDprCellNumber(ugTotIso)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 800, color: colors.totalGreenText }}>
-                      {formatIndianNumber(ugTotInch)}
+                      {formatDprCellNumber(ugTotInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1308,7 +1311,7 @@ export default function DprReportTable({
                   textAlign: 'center'
                 }}
               >
-                {displayAgScope !== null && displayAgScope !== undefined ? formatIndianNumber(displayAgScope) : '-'}
+                {displayAgScope !== null && displayAgScope !== undefined ? formatDprCellNumber(displayAgScope) : '-'}
               </td>
 
               <td style={{
@@ -1325,10 +1328,10 @@ export default function DprReportTable({
               {activityList.map((act) => (
                 <React.Fragment key={act.key + '_ag_fresh'}>
                   <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ag.fresh?.iso_count)}
+                    {formatDprCellNumber(act.data.ag.fresh?.iso_count)}
                   </td>
                   <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ag.fresh?.inchdia)}
+                    {formatDprCellNumber(act.data.ag.fresh?.inchdia)}
                   </td>
                 </React.Fragment>
               ))}
@@ -1352,10 +1355,10 @@ export default function DprReportTable({
               {activityList.map((act) => (
                 <React.Fragment key={act.key + '_ag_rev'}>
                   <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ag.revision?.iso_count)}
+                    {formatDprCellNumber(act.data.ag.revision?.iso_count)}
                   </td>
                   <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                    {formatIndianNumber(act.data.ag.revision?.inchdia)}
+                    {formatDprCellNumber(act.data.ag.revision?.inchdia)}
                   </td>
                 </React.Fragment>
               ))}
@@ -1401,10 +1404,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_ag_tot'}>
                     <td style={{ padding: '6px', border: cellBorder, fontWeight: 800, color: colors.totalGreenText }}>
-                      {formatIndianNumber(agTotIso)}
+                      {formatDprCellNumber(agTotIso)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 800, color: colors.totalGreenText }}>
-                      {formatIndianNumber(agTotInch)}
+                      {formatDprCellNumber(agTotInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1440,7 +1443,7 @@ export default function DprReportTable({
                 fontSize: '13.5px',
                 color: colors.scopeRowText
               }}>
-                {displayTotalScope !== null && displayTotalScope !== undefined ? formatIndianNumber(displayTotalScope) : '-'}
+                {displayTotalScope !== null && displayTotalScope !== undefined ? formatDprCellNumber(displayTotalScope) : '-'}
               </td>
 
               <td style={{
@@ -1469,10 +1472,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_tot_scope'}>
                     <td style={{ padding: '8px 6px', border: cellBorder, fontWeight: 800, color: colors.scopeRowText, fontSize: '13px' }}>
-                      {formatIndianNumber(totScopeIso)}
+                      {formatDprCellNumber(totScopeIso)}
                     </td>
                     <td style={{ padding: '8px 6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 800, color: colors.scopeRowText, fontSize: '13px' }}>
-                      {formatIndianNumber(totScopeInch)}
+                      {formatDprCellNumber(totScopeInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1565,10 +1568,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_void_row'}>
                     <td style={{ padding: '6px', border: cellBorder, fontWeight: 700, color: colors.voidRowText }}>
-                      {formatIndianNumber(voidIso)}
+                      {formatDprCellNumber(voidIso)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 700, color: colors.voidRowText }}>
-                      {formatIndianNumber(voidInch)}
+                      {formatDprCellNumber(voidInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1615,10 +1618,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_grand_tot'}>
                     <td style={{ padding: '8px 6px', border: cellBorder, fontWeight: 900, color: colors.finalRowText, fontSize: '13px' }}>
-                      {formatIndianNumber(grandIso)}
+                      {formatDprCellNumber(grandIso)}
                     </td>
                     <td style={{ padding: '8px 6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 900, color: colors.finalRowText, fontSize: '13px' }}>
-                      {formatIndianNumber(grandInch)}
+                      {formatDprCellNumber(grandInch)}
                     </td>
                   </React.Fragment>
                 );
@@ -1681,10 +1684,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_hold_ug'}>
                     <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.iso_sheets ?? 0)}
+                      {formatDprCellNumber(actData?.iso_sheets ?? 0)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.inchdia ?? 0)}
+                      {formatDprCellNumber(actData?.inchdia ?? 0)}
                     </td>
                   </React.Fragment>
                 );
@@ -1718,10 +1721,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_hold_ag'}>
                     <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.iso_sheets ?? 0)}
+                      {formatDprCellNumber(actData?.iso_sheets ?? 0)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.inchdia ?? 0)}
+                      {formatDprCellNumber(actData?.inchdia ?? 0)}
                     </td>
                   </React.Fragment>
                 );
@@ -1759,10 +1762,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_hold_tot'}>
                     <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 800 }}>
-                      {formatIndianNumber(actData?.iso_sheets ?? 0)}
+                      {formatDprCellNumber(actData?.iso_sheets ?? 0)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.totalGreenText, fontWeight: 800 }}>
-                      {formatIndianNumber(actData?.inchdia ?? 0)}
+                      {formatDprCellNumber(actData?.inchdia ?? 0)}
                     </td>
                   </React.Fragment>
                 );
@@ -1825,10 +1828,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_fmp_ug'}>
                     <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.iso_sheets ?? actData?.iso_count ?? 0)}
+                      {formatDprCellNumber(actData?.iso_sheets ?? actData?.iso_count ?? 0)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.inchdia ?? 0)}
+                      {formatDprCellNumber(actData?.inchdia ?? 0)}
                     </td>
                   </React.Fragment>
                 );
@@ -1862,10 +1865,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_fmp_ag'}>
                     <td style={{ padding: '6px', border: cellBorder, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.iso_sheets ?? actData?.iso_count ?? 0)}
+                      {formatDprCellNumber(actData?.iso_sheets ?? actData?.iso_count ?? 0)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.textPrimary, fontWeight: 600 }}>
-                      {formatIndianNumber(actData?.inchdia ?? 0)}
+                      {formatDprCellNumber(actData?.inchdia ?? 0)}
                     </td>
                   </React.Fragment>
                 );
@@ -1918,10 +1921,10 @@ export default function DprReportTable({
                 return (
                   <React.Fragment key={act.key + '_fmp_tot'}>
                     <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 800 }}>
-                      {formatIndianNumber(totIso)}
+                      {formatDprCellNumber(totIso)}
                     </td>
                     <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.totalGreenText, fontWeight: 800 }}>
-                      {formatIndianNumber(totInch)}
+                      {formatDprCellNumber(totInch)}
                     </td>
                   </React.Fragment>
                 );

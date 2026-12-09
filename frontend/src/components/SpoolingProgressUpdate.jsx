@@ -4,7 +4,7 @@ import {
   CheckCircle2, Clock, X, Info, Check, Loader2,
   BarChart2, Layers
 } from 'lucide-react';
-import { formatIndianNumber } from './CpscDashboardTable.jsx';
+import { formatIndianNumber, formatTableNumber } from './CpscDashboardTable.jsx';
 import Toast from './Toast.jsx';
 import { getApiBase } from '../config/api.js';
 
@@ -1060,7 +1060,7 @@ export default function SpoolingProgressUpdate({
                         boxSizing: 'border-box'
                       }}>
                         {row.overall_scope !== null && row.overall_scope !== undefined
-                          ? formatIndianNumber(row.overall_scope)
+                          ? formatTableNumber(row.overall_scope)
                           : '-'}
                       </td>
 
@@ -1085,7 +1085,7 @@ export default function SpoolingProgressUpdate({
                               borderBottom: cellBorder,
                               boxSizing: 'border-box'
                             }}>
-                              {formatIndianNumber(actData.iso_sheets)}
+                              {formatTableNumber(actData.iso_sheets)}
                             </td>
 
                             {/* InchDia */}
@@ -1100,7 +1100,7 @@ export default function SpoolingProgressUpdate({
                               borderBottom: cellBorder,
                               boxSizing: 'border-box'
                             }}>
-                              {formatIndianNumber(actData.inchdia)}
+                              {formatTableNumber(actData.inchdia)}
                             </td>
 
                             {/* % w.r.t Scope */}

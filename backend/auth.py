@@ -8,7 +8,7 @@ import json
 import logging
 import threading
 import urllib.request
-from typing import Optional, List, Dict, Any, Union
+from typing import Optional, List, Dict, Any, Union, Tuple
 from datetime import datetime, timezone
 
 logger = logging.getLogger("SmartTracking.Auth")
@@ -1046,6 +1046,83 @@ def centralize_project_files(file_paths: List[str], project_name: str) -> List[s
     return central_paths
 
 
+def _build_folder_excel_index(folder_path: Optional[str]) -> Dict[str, str]:
+    """Map lowercased Excel basenames inside folder_path (root first, then subdirs) to full paths."""
+    clean_folder = folder_path.strip().strip('"').strip("'") if folder_path else ""
+    if not clean_folder or not os.path.isdir(clean_folder):
+        return {}
+
+    index: Dict[str, str] = {}
+    supported = (".xlsx", ".xlsb", ".xls")
+    try:
+        for name in os.listdir(clean_folder):
+            if name.startswith("~$") or not name.lower().endswith(supported):
+                continue
+            full = os.path.join(clean_folder, name)
+            if os.path.isfile(full):
+                index.setdefault(name.lower(), full)
+
+        for root, _, files in os.walk(clean_folder):
+            if os.path.abspath(root) == os.path.abspath(clean_folder):
+                continue
+            for name in files:
+                if name.startswith("~$") or not name.lower().endswith(supported):
+                    continue
+                full = os.path.join(root, name)
+                if os.path.isfile(full):
+                    index.setdefault(name.lower(), full)
+    except Exception as e:
+        logger.debug(f"Could not index source folder '{clean_folder}': {e}")
+    return index
+
+
+def sync_source_files_from_folder(
+    folder_path: Optional[str],
+    file_paths: List[str],
+    project_name: str = ""
+) -> Tuple[List[str], bool]:
+    """
+    Sync latest modified source Excel files from folder_path into centralized file_paths
+    so Refresh always reads the latest edits made to the user's original spreadsheet.
+    Returns (resolved_paths, did_update).
+    """
+    import shutil
+    if not file_paths:
+        return [], False
+
+    folder_index = _build_folder_excel_index(folder_path)
+    resolved_paths: List[str] = []
+    did_update = False
+
+    for fp in file_paths:
+        if not fp:
+            continue
+        base_lower = os.path.basename(fp).lower()
+        src_fp = folder_index.get(base_lower)
+        if src_fp and os.path.exists(src_fp) and os.path.isfile(src_fp):
+            try:
+                if os.path.abspath(src_fp) == os.path.abspath(fp):
+                    resolved_paths.append(fp)
+                    continue
+                src_stat = os.stat(src_fp)
+                dest_exists = os.path.exists(fp) and os.path.isfile(fp)
+                dest_stat = os.stat(fp) if dest_exists else None
+                if (not dest_exists) or (src_stat.st_mtime != dest_stat.st_mtime) or (src_stat.st_size != dest_stat.st_size):
+                    os.makedirs(os.path.dirname(os.path.abspath(fp)), exist_ok=True)
+                    shutil.copy2(src_fp, fp)
+                    did_update = True
+                resolved_paths.append(fp)
+                continue
+            except Exception as e:
+                logger.warning(f"Failed syncing '{src_fp}' -> '{fp}': {e}; reading '{src_fp}' directly.")
+                resolved_paths.append(src_fp)
+                did_update = True
+                continue
+        resolved_paths.append(fp)
+
+    return resolved_paths, did_update
+
+
 # =========================================================================
 # SAVED DASHBOARDS MANAGEMENT (CENTRALIZED MULTI-PC REPOSITORY)
 # =========================================================================
@@ -1236,7 +1313,7 @@ def save_user_dashboard(
             final_scope = (final_ag or 0.0) + (final_ug or 0.0)
 
         if not final_source and (final_ag is not None or final_ug is not None or final_scope is not None):
-            final_source = "SAVED"
+            final_source = "EXCEL"
 
         if existing:
             dashboard_id = existing["id"]
@@ -1655,8 +1732,8 @@ def auto_persist_excel_scope_if_empty(
         existing_src = (row["scope_source"] if "scope_source" in row.keys() and row["scope_source"] else "").strip().upper()
         is_empty = row["manual_ag_scope"] is None and row["manual_ug_scope"] is None and row["manual_total_scope"] is None
         is_excel_sourced = (existing_src == "EXCEL")
-        # Only populate/sync if currently empty or EXCEL-sourced (never overwrite manual overrides)
-        if is_empty or is_excel_sourced:
+        # Only populate/sync if currently empty or EXCEL-sourced (or legacy SAVED without explicit manual override)
+        if is_empty or existing_src in ("EXCEL", "SAVED", ""):
             if (
                 row["manual_ag_scope"] == excel_ag
                 and row["manual_ug_scope"] == excel_ug
@@ -1679,6 +1756,53 @@ def auto_persist_excel_scope_if_empty(
         return False
     except Exception as e:
         logger.warning(f"Could not auto-persist Excel scope for dashboard {dashboard_id}: {e}")
+        return False
+    finally:
+        conn.close()
+
+
+def sync_excel_scope_on_refresh(
+    dashboard_id: int,
+    project_name: str,
+    excel_ag: Optional[float],
+    excel_ug: Optional[float],
+    excel_total: Optional[float]
+) -> bool:
+    """
+    Force-sync latest Excel-detected AG, UG, and Overall Scope into SQLite during
+    Monitoring Center Refresh, overwriting any stale cached scope values.
+    """
+    if not dashboard_id:
+        return False
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        clean_proj = project_name.strip() if project_name and project_name.strip() else ""
+        now = get_current_iso_time()
+        if clean_proj:
+            cursor.execute("""
+                UPDATE saved_dashboards
+                SET manual_ag_scope = ?,
+                    manual_ug_scope = ?,
+                    manual_total_scope = ?,
+                    scope_source = 'EXCEL',
+                    updated_at = ?
+                WHERE id = ? AND (LOWER(TRIM(project_name)) = LOWER(TRIM(?)) OR normalized_project_key = LOWER(TRIM(?)))
+            """, (excel_ag, excel_ug, excel_total, now, dashboard_id, clean_proj, clean_proj))
+        else:
+            cursor.execute("""
+                UPDATE saved_dashboards
+                SET manual_ag_scope = ?,
+                    manual_ug_scope = ?,
+                    manual_total_scope = ?,
+                    scope_source = 'EXCEL',
+                    updated_at = ?
+                WHERE id = ?
+            """, (excel_ag, excel_ug, excel_total, now, dashboard_id))
+        conn.commit()
+        return cursor.rowcount > 0
+    except Exception as e:
+        logger.warning(f"Could not sync refreshed Excel scope for dashboard {dashboard_id}: {e}")
         return False
     finally:
         conn.close()

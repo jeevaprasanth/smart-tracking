@@ -19,7 +19,8 @@ from data_processor import (
     compute_activity_sheet_count_for_project,
     compute_activity_sheet_counts_for_project,
     compute_activity_months_for_project,
-    invalidate_spooling_progress_cache
+    invalidate_spooling_progress_cache,
+    _is_processor_fresh_for_files
 )
 import auth
 
@@ -717,10 +718,10 @@ def query_project(req: ProjectQueryRequest, authorization: Optional[str] = Heade
         man_tot = None
         scope_src = None
 
-        # 1. Authoritative check: If SQLite has saved manual override scope for this project/dashboard, use it!
+        # 1. Authoritative check: If SQLite has explicit manual override scope for this project/dashboard, use it!
         saved_src_upper = str(saved_scope.get("scope_source") or "").strip().upper()
         has_saved_vals = saved_scope.get("manual_ag_scope") is not None or saved_scope.get("manual_ug_scope") is not None or saved_scope.get("manual_total_scope") is not None
-        is_saved_manual = (saved_src_upper != "EXCEL") and has_saved_vals
+        is_saved_manual = (saved_src_upper == "MANUAL_OVERRIDE") and has_saved_vals
         if is_saved_manual:
             man_ag = saved_scope.get("manual_ag_scope")
             man_ug = saved_scope.get("manual_ug_scope")
@@ -1002,7 +1003,7 @@ def get_manual_scope(project_name: str, dashboard_id: Optional[int] = None, auth
     saved_src_upper = str(saved_source or "").strip().upper()
 
     has_saved_vals = saved_ag is not None or saved_ug is not None or saved_tot is not None
-    has_manual = (saved_src_upper != "EXCEL") and has_saved_vals
+    has_manual = (saved_src_upper == "MANUAL_OVERRIDE") and has_saved_vals
     has_excel_loaded = excel_scope.get("excel_ag_scope") is not None or excel_scope.get("excel_ug_scope") is not None
     effective_ag = saved_ag if has_manual else (excel_scope.get("excel_ag_scope") if has_excel_loaded else saved_ag)
     effective_ug = saved_ug if has_manual else (excel_scope.get("excel_ug_scope") if has_excel_loaded else saved_ug)
@@ -1206,7 +1207,7 @@ def get_saved_dashboards(authorization: Optional[str] = Header(None)):
         ug_scope = dash.get("manual_ug_scope")
         tot_scope = dash.get("manual_total_scope")
         dash_src_upper = str(dash.get("scope_source") or "").strip().upper()
-        is_dash_manual = (dash_src_upper != "EXCEL") and (ag_scope is not None or ug_scope is not None or tot_scope is not None)
+        is_dash_manual = (dash_src_upper == "MANUAL_OVERRIDE") and (ag_scope is not None or ug_scope is not None or tot_scope is not None)
         pass_tot = tot_scope if is_dash_manual else None
         pass_ag = ag_scope if is_dash_manual else None
         pass_ug = ug_scope if is_dash_manual else None
@@ -1461,7 +1462,7 @@ def open_saved_dashboard_endpoint(dashboard_id: int, authorization: Optional[str
 
     proj_name = dashboard.get("project_name")
     is_already_loaded = (
-        processor.is_loaded
+        _is_processor_fresh_for_files(processor, file_paths)
         and bool(processor.projects_meta)
         and any(p.get("project_name") == proj_name for p in processor.projects_meta)
     )
@@ -1476,13 +1477,13 @@ def open_saved_dashboard_endpoint(dashboard_id: int, authorization: Optional[str
             if central_paths != file_paths:
                 load_res = processor.load_files(central_paths)
 
-    # If dashboard has no manual override in SQLite, resolve latest Excel Scope and sync it
+    # If dashboard has no explicit manual override in SQLite, resolve latest Excel Scope and sync it
     dash_src_upper = str((dashboard or {}).get("scope_source") or "").strip().upper()
     is_dash_empty = dashboard and dashboard.get("manual_ag_scope") is None and dashboard.get("manual_ug_scope") is None and dashboard.get("manual_total_scope") is None
-    if dashboard and (is_dash_empty or dash_src_upper == "EXCEL"):
+    if dashboard and (is_dash_empty or dash_src_upper != "MANUAL_OVERRIDE"):
         ex_scope = processor.get_excel_project_scope(proj_name)
-        if ex_scope.get("excel_ag_scope") is not None or ex_scope.get("excel_ug_scope") is not None:
-            auth.auto_persist_excel_scope_if_empty(
+        if ex_scope.get("excel_ag_scope") is not None or ex_scope.get("excel_ug_scope") is not None or ex_scope.get("has_excel_scope_col"):
+            auth.sync_excel_scope_on_refresh(
                 dashboard_id=dashboard_id,
                 project_name=proj_name,
                 excel_ag=ex_scope.get("excel_ag_scope"),
@@ -1547,9 +1548,9 @@ def save_dashboard(req: SaveDashboardRequest, authorization: Optional[str] = Hea
         tot_s = req.manual_total_scope
         src_s = req.scope_source
 
-        # If project already exists in SQLite with manual override and incoming is empty, preserve manual scope
+        # If project already exists in SQLite with explicit manual override and incoming is empty, preserve manual scope
         existing_src_upper = str((existing or {}).get("scope_source") or "").strip().upper()
-        if existing and existing_src_upper != "EXCEL" and (existing.get("manual_ag_scope") is not None or existing.get("manual_ug_scope") is not None or existing.get("manual_total_scope") is not None):
+        if existing and existing_src_upper == "MANUAL_OVERRIDE" and (existing.get("manual_ag_scope") is not None or existing.get("manual_ug_scope") is not None or existing.get("manual_total_scope") is not None):
             if ag_s is None and ug_s is None and tot_s is None:
                 ag_s = existing.get("manual_ag_scope")
                 ug_s = existing.get("manual_ug_scope")
@@ -1747,48 +1748,59 @@ def refresh_saved_dashboard(dashboard_id: int, authorization: Optional[str] = He
     if not file_paths:
         raise HTTPException(status_code=400, detail="No Excel files associated with this saved dashboard.")
 
+    # Sync latest edited Excel files from folder_path into centralized storage before existence check & load
+    synced_paths, _ = auth.sync_source_files_from_folder(
+        folder_path=folder_path,
+        file_paths=file_paths,
+        project_name=dashboard.get("project_name") or ""
+    )
+    if synced_paths:
+        file_paths = synced_paths
+
     # Check for missing files
     for fp in file_paths:
         if not os.path.exists(fp):
             raise HTTPException(status_code=400, detail=f"Excel file could not be found: '{os.path.basename(fp)}'")
 
     try:
-        # 1. Update last_refreshed_at and verify creator admin ownership
-        now_iso = auth.get_current_iso_time()
-        auth.update_dashboard_refresh_time(dashboard_id=dashboard_id, user_id=user_id, username=username, refresh_time=now_iso)
-        dashboard["last_refreshed_at"] = now_iso
-
-        # 2. Reload files directly from disk into DuckDB
+        # 1. Reload files directly from disk into DuckDB (fresh read, clears query & scope caches)
         load_res = processor.load_files(file_paths)
 
-        # 3. Retrieve manual override scope from saved dashboard configuration (preserve manual edits)
+        # 2. Extract latest Excel Scope (AG Scope / UG Scope / Overall Scope) from refreshed source sheet
+        ex_scope = processor.get_excel_project_scope(dashboard["project_name"])
+        has_excel_scope = bool(ex_scope.get("has_excel_scope_col")) or (float(ex_scope.get("excel_total_scope") or 0.0) > 0.0)
+
         ag_scope = dashboard.get("manual_ag_scope")
         ug_scope = dashboard.get("manual_ug_scope")
         scope_source = dashboard.get("scope_source")
         src_upper = str(scope_source or "").strip().upper()
-        is_manual_saved = (src_upper != "EXCEL") and (ag_scope is not None or ug_scope is not None or dashboard.get("manual_total_scope") is not None)
-        if is_manual_saved:
+        is_manual_saved = (src_upper == "MANUAL_OVERRIDE") and (ag_scope is not None or ug_scope is not None or dashboard.get("manual_total_scope") is not None)
+
+        # Always overwrite old cached scope with current Excel values when Excel provides scope data
+        # (or whenever not explicitly manually overridden without Excel scope cells)
+        if has_excel_scope or not is_manual_saved:
+            ag_scope = ex_scope.get("excel_ag_scope")
+            ug_scope = ex_scope.get("excel_ug_scope")
+            effective_scope = ex_scope.get("excel_total_scope")
+            scope_source = "EXCEL"
+            auth.sync_excel_scope_on_refresh(
+                dashboard_id=dashboard_id,
+                project_name=dashboard["project_name"],
+                excel_ag=ag_scope,
+                excel_ug=ug_scope,
+                excel_total=effective_scope
+            )
+        else:
             if ag_scope is not None or ug_scope is not None:
                 effective_scope = (ag_scope or 0.0) + (ug_scope or 0.0)
             else:
                 effective_scope = dashboard.get("manual_total_scope")
-        else:
-            # No manual override -> always refresh latest Excel cell scope (AG Scope / UG Scope)
-            ex_scope = processor.get_excel_project_scope(dashboard["project_name"])
-            if ex_scope.get("excel_ag_scope") is not None or ex_scope.get("excel_ug_scope") is not None:
-                ag_scope = ex_scope.get("excel_ag_scope")
-                ug_scope = ex_scope.get("excel_ug_scope")
-                effective_scope = ex_scope.get("excel_total_scope")
-                scope_source = "EXCEL"
-                auth.auto_persist_excel_scope_if_empty(
-                    dashboard_id=dashboard_id,
-                    project_name=dashboard["project_name"],
-                    excel_ag=ag_scope,
-                    excel_ug=ug_scope,
-                    excel_total=effective_scope
-                )
-            else:
-                effective_scope = (ag_scope or 0.0) + (ug_scope or 0.0) if (ag_scope is not None or ug_scope is not None) else dashboard.get("manual_total_scope")
+
+        # 3. Update last_refreshed_at and verify creator admin ownership
+        now_iso = auth.get_current_iso_time()
+        auth.update_dashboard_refresh_time(dashboard_id=dashboard_id, user_id=user_id, username=username, refresh_time=now_iso)
+        dashboard["last_refreshed_at"] = now_iso
+        dashboard["updated_at"] = now_iso
 
         # 4. Query fresh live analytics (authoritative single source of truth)
         filters = dashboard.get("filters") or {}
