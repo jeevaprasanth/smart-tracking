@@ -175,7 +175,7 @@ export default function AutoUpdateNotice({ theme = 'light' }) {
 
             <div style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-                A new version of Smart Tracking has finished downloading in the background. Restart the application now to install the update automatically. Your dashboards, SQLite databases, and settings will remain intact.
+                A new version of Smart Tracking has finished downloading in the background. Restart the application now to install the update automatically. Your dashboards, DuckDB databases, and settings will remain intact.
               </p>
 
               {releaseNotes && (

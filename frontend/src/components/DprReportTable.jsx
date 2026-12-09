@@ -373,49 +373,49 @@ export default function DprReportTable({
     return `${Math.min(rawPct, 100.0).toFixed(1)}%`;
   };
 
-  // Styling tokens (Light & Dark theme) - Closely matching Excel Master Reference
+  // Styling tokens - Authoritative Excel-Style Reference Layout (Image 2)
   const colors = {
-    cardBg: isDark ? '#0F172A' : '#FFFFFF',
-    borderColor: isDark ? '#334155' : '#D1D5DB',
-    headerNavyBg: isDark ? '#0B1E36' : '#0F2744',
-    navyBorderRight: isDark ? '1.5px solid #0A1C30' : '1.5px solid #0B1D33',
-    headerCyanBg: isDark ? '#0C3852' : '#D9F2F7',
-    headerCyanText: isDark ? '#E0F2FE' : '#0A2540',
-    progBandBg: isDark ? '#0E294A' : '#173E6D',
-    progBandHighlight: isDark ? '#38BDF8' : '#E0F2FE',
-    subHeaderBg: isDark ? '#152C48' : '#E2F1F8',
-    subHeaderText: isDark ? '#E2E8F0' : '#0A2540',
-    whiteRowBg: isDark ? '#0F172A' : '#FFFFFF',
-    textPrimary: isDark ? '#F1F5F9' : '#0F172A',
-    textSecondary: isDark ? '#94A3B8' : '#475569',
-    ugAgLabelBg: isDark ? '#1E293B' : '#F8FAFC',
-    ugAgLabelText: isDark ? '#F1F5F9' : '#0F172A',
-    totalGreenRowBg: isDark ? 'rgba(46, 125, 50, 0.22)' : '#E2EFDA',
-    totalGreenText: isDark ? '#86EFAC' : '#27522E',
-    totalGreenBorder: isDark ? 'rgba(74, 222, 128, 0.3)' : '#B8D8A7',
-    scopeRowBg: isDark ? 'rgba(2, 132, 199, 0.25)' : '#BDD7EE',
-    scopeRowText: isDark ? '#BAE6FD' : '#1F4E79',
-    scopeRowBorder: isDark ? '#0284C7' : '#2E75B6',
-    progRowBg: '#FFC000',
+    cardBg: '#FFFFFF',
+    borderColor: '#334155',
+    headerNavyBg: '#1F4E79',
+    navyBorderRight: '1.5px solid #0F2744',
+    headerCyanBg: '#BDD7EE',
+    headerCyanText: '#0F2744',
+    progBandBg: '#1F4E79',
+    progBandHighlight: '#FFFFFF',
+    subHeaderBg: '#DDEBF7',
+    subHeaderText: '#000000',
+    whiteRowBg: '#FFFFFF',
+    textPrimary: '#000000',
+    textSecondary: '#000000',
+    ugAgLabelBg: '#FFFFFF',
+    ugAgLabelText: '#000000',
+    totalGreenRowBg: '#E2EFDA',
+    totalGreenText: '#000000',
+    totalGreenBorder: '#70AD47',
+    scopeRowBg: '#DDEBF7',
+    scopeRowText: '#000000',
+    scopeRowBorder: '#1F4E79',
+    progRowBg: '#FFFFCC',
     progRowText: '#000000',
-    progRowBorder: isDark ? 'rgba(234, 179, 8, 0.35)' : '#FFE599',
-    voidRowBg: isDark ? 'rgba(2, 132, 199, 0.18)' : '#DDEBF7',
-    voidRowText: isDark ? '#7DD3FC' : '#1F4E79',
-    voidRowBorder: isDark ? 'rgba(56, 189, 248, 0.3)' : '#BDD7EE',
+    progRowBorder: '#B45309',
+    voidRowBg: '#DDEBF7',
+    voidRowText: '#000000',
+    voidRowBorder: '#1F4E79',
     finalRowBg: '#FFC000',
     finalRowText: '#000000',
-    finalRowBorder: isDark ? '#EAB308' : '#CA8A04',
-    dividerNavy: isDark ? '#0A1C30' : '#0F2744',
-    holdLabelBg: '#FFC000',
+    finalRowBorder: '#92400E',
+    dividerNavy: '#1F4E79',
+    holdLabelBg: '#BDD7EE',
     holdLabelText: '#000000',
-    holdBorder: isDark ? 'rgba(239, 68, 68, 0.3)' : '#F8CBAD',
-    fmpLabelBg: '#FFC000',
+    holdBorder: '#1F4E79',
+    fmpLabelBg: '#BDD7EE',
     fmpLabelText: '#000000',
-    fmpBorder: isDark ? 'rgba(249, 115, 22, 0.3)' : '#FFE599'
+    fmpBorder: '#1F4E79'
   };
 
   const cellBorder = `1px solid ${colors.borderColor}`;
-  const groupBorderRight = isDark ? '1.5px solid #475569' : '1.5px solid #64748B';
+  const groupBorderRight = '1.5px solid #1F4E79';
 
   return (
     <div className="dpr-report-container" ref={dprContainerRef} style={{ width: '100%', maxWidth: '100%', marginBottom: '32px', overflowX: 'hidden', boxSizing: 'border-box' }}>
@@ -434,9 +434,9 @@ export default function DprReportTable({
         }
         .dpr-report-container .dpr-table-viewport .dpr-engineering-table th,
         .dpr-report-container .dpr-table-viewport .dpr-engineering-table td {
-          padding: 5px 3px !important;
+          padding: 4px 3px !important;
           font-size: clamp(8.5px, 0.72vw, 11.5px) !important;
-          line-height: 1.25 !important;
+          line-height: 1.22 !important;
           word-break: normal !important;
           overflow-wrap: break-word !important;
           box-sizing: border-box !important;
@@ -444,6 +444,10 @@ export default function DprReportTable({
         .dpr-report-container .dpr-table-viewport .dpr-engineering-table td[rowspan],
         .dpr-report-container .dpr-table-viewport .dpr-engineering-table th[rowspan] {
           font-size: clamp(9px, 0.76vw, 12px) !important;
+        }
+        .dpr-report-container .dpr-table-viewport .dpr-engineering-table thead tr.header-title-row th {
+          font-size: clamp(10.5px, 0.88vw, 13.5px) !important;
+          padding: 6px 8px !important;
         }
       `}</style>
       {/* ==================== DPR REPORT HEADER BAR ==================== */}
@@ -865,85 +869,69 @@ export default function DprReportTable({
             ))}
             <col style={{ width: '6%' }} />
           </colgroup>
-          {/* ==================== THEAD: 3 HEADER ROWS ==================== */}
+          {/* ==================== THEAD: 4 EXCEL-STYLE HEADER ROWS ==================== */}
           <thead>
-            {/* ROW 1: PRIMARY HEADERS */}
-            <tr style={{ background: colors.headerNavyBg, backgroundColor: colors.headerNavyBg, color: '#FFFFFF' }}>
-              <th rowSpan={3} style={{
-                padding: '6px 4px',
-                border: cellBorder,
-                borderRight: colors.navyBorderRight,
-                fontSize: '12px',
-                fontWeight: 800,
-                background: colors.headerNavyBg,
-                backgroundColor: colors.headerNavyBg,
-                color: '#FFFFFF',
-                verticalAlign: 'middle',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-                overflow: 'visible'
-              }}>
-                Project
+            {/* ROW 1: FULL-WIDTH DARK NAVY TITLE ROW */}
+            <tr className="header-title-row" style={{ background: colors.headerNavyBg, backgroundColor: colors.headerNavyBg, color: '#FFFFFF' }}>
+              <th
+                colSpan={17}
+                style={{
+                  padding: '6px 8px',
+                  border: cellBorder,
+                  borderBottom: '1px solid #0F2744',
+                  background: colors.headerNavyBg,
+                  backgroundColor: colors.headerNavyBg,
+                  color: '#FFFFFF',
+                  fontSize: '13.5px',
+                  fontWeight: 800,
+                  letterSpacing: '0.4px',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                  verticalAlign: 'middle',
+                  textAlign: 'center',
+                  boxSizing: 'border-box',
+                  overflow: 'visible'
+                }}
+              >
+                DPR STATUS - {projectName || 'PROJECT'}
               </th>
-              <th rowSpan={3} style={{
-                padding: '6px 4px',
-                border: cellBorder,
-                borderRight: colors.navyBorderRight,
-                fontSize: '12px',
-                fontWeight: 800,
-                background: colors.headerNavyBg,
-                backgroundColor: colors.headerNavyBg,
-                color: '#FFFFFF',
-                verticalAlign: 'middle',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-                overflow: 'visible'
-              }}>
-                AG / UG
-              </th>
-              <th rowSpan={3} style={{
-                padding: '6px 4px',
-                border: cellBorder,
-                borderRight: colors.navyBorderRight,
-                fontSize: '12px',
-                fontWeight: 800,
-                background: colors.headerNavyBg,
-                backgroundColor: colors.headerNavyBg,
-                color: '#FFFFFF',
-                verticalAlign: 'middle',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-                overflow: 'visible'
-              }}>
-                Overall Scope ID
-              </th>
-              <th rowSpan={3} style={{
-                padding: '6px 4px',
-                border: cellBorder,
-                borderRight: '2px solid #005691',
-                fontSize: '12px',
-                fontWeight: 800,
-                background: colors.headerNavyBg,
-                backgroundColor: colors.headerNavyBg,
-                color: '#FFFFFF',
-                verticalAlign: 'middle',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-                overflow: 'visible'
-              }}>
-                Fresh / Revision
+            </tr>
+
+            {/* ROW 2: PROJECT BANNER + 6 LIGHT-BLUE ACTIVITY HEADERS + REPORT DATE */}
+            <tr className="header-primary-row" style={{ background: colors.headerCyanBg, backgroundColor: colors.headerCyanBg, color: colors.textPrimary }}>
+              <th
+                colSpan={4}
+                className="header-project-banner"
+                style={{
+                  padding: '6px 6px',
+                  border: cellBorder,
+                  borderRight: groupBorderRight,
+                  borderBottom: '1px solid #1F4E79',
+                  background: colors.headerCyanBg,
+                  backgroundColor: colors.headerCyanBg,
+                  color: colors.textPrimary,
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  verticalAlign: 'middle',
+                  textAlign: 'center',
+                  boxSizing: 'border-box',
+                  overflow: 'visible'
+                }}
+              >
+                {projectName || 'PROJECT'}
               </th>
 
-              {/* 6 Activity Major Headers (Light Cyan / Aqua background, Dark Navy text, Bold, Centered) */}
+              {/* 6 Activity Major Headings (Light Blue background, Dark text, Bold, Centered) */}
               {activityList.map((act) => (
                 <th
                   key={act.key}
                   colSpan={2}
+                  className="activity-main-header"
                   style={{
                     padding: '6px 4px',
                     border: cellBorder,
                     borderRight: groupBorderRight,
-                    borderBottom: isDark ? '1px solid #164E63' : '1px solid #BAE6FD',
+                    borderBottom: '1px solid #1F4E79',
                     background: colors.headerCyanBg,
                     backgroundColor: colors.headerCyanBg,
                     color: colors.headerCyanText,
@@ -957,30 +945,54 @@ export default function DprReportTable({
                   }}
                 >
                   <div>{act.titleLine1}</div>
-                  <div style={{ fontSize: '10.5px', fontWeight: 700 }}>{act.titleLine2}</div>
+                  {act.titleLine2 && <div style={{ fontSize: '10.5px', fontWeight: 700 }}>{act.titleLine2}</div>}
                 </th>
               ))}
 
-              {/* Remarks Header */}
-              <th rowSpan={3} style={{
-                padding: '6px 4px',
-                border: cellBorder,
-                fontSize: '12px',
-                fontWeight: 800,
-                background: colors.headerNavyBg,
-                backgroundColor: colors.headerNavyBg,
-                color: '#FFFFFF',
-                verticalAlign: 'middle',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-                overflow: 'visible'
-              }}>
-                Remarks
+              {/* Report Date Cell above Remarks */}
+              <th
+                style={{
+                  padding: '6px 4px',
+                  border: cellBorder,
+                  borderBottom: '1px solid #1F4E79',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  background: colors.headerCyanBg,
+                  backgroundColor: colors.headerCyanBg,
+                  color: colors.textPrimary,
+                  verticalAlign: 'middle',
+                  textAlign: 'center',
+                  boxSizing: 'border-box',
+                  overflow: 'visible'
+                }}
+              >
+                {isDateFiltered ? dateFilterLabel : getCurrentFormattedDate()}
               </th>
             </tr>
 
-            {/* ROW 2: PROGRESS ROW (% w.r.t Scope) */}
-            <tr style={{ background: colors.progBandBg, backgroundColor: colors.progBandBg, color: '#FFFFFF' }}>
+            {/* ROW 3: PROGRESS ROW (% w.r.t Scope + Activity Percentages) */}
+            <tr className="header-prog-row" style={{ background: colors.progBandBg, backgroundColor: colors.progBandBg, color: '#FFFFFF' }}>
+              <th
+                colSpan={4}
+                className="header-prog-label"
+                style={{
+                  padding: '4px 6px',
+                  border: cellBorder,
+                  borderRight: groupBorderRight,
+                  borderBottom: '1px solid #0F2744',
+                  background: colors.progBandBg,
+                  backgroundColor: colors.progBandBg,
+                  color: '#FFFFFF',
+                  fontSize: '11.5px',
+                  fontWeight: 800,
+                  verticalAlign: 'middle',
+                  textAlign: 'center',
+                  boxSizing: 'border-box',
+                  overflow: 'visible'
+                }}
+              >
+                % w.r.t. Scope
+              </th>
               {activityList.map((act) => {
                 const actLatestInchDia = (act.data.ug.fresh?.inchdia || 0) +
                   (act.data.ug.revision?.inchdia || 0) +
@@ -997,10 +1009,11 @@ export default function DprReportTable({
                       padding: '4px 4px',
                       border: cellBorder,
                       borderRight: groupBorderRight,
+                      borderBottom: '1px solid #0F2744',
                       background: colors.progBandBg,
                       backgroundColor: colors.progBandBg,
-                      color: '#FFFFFF',
-                      fontSize: '11px',
+                      color: isScopePersisted ? colors.progBandHighlight : '#CBD5E1',
+                      fontSize: '11.5px',
                       fontWeight: 800,
                       verticalAlign: 'middle',
                       textAlign: 'center',
@@ -1008,31 +1021,106 @@ export default function DprReportTable({
                       overflow: 'visible'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '3px' }}>
-                      <span style={{ color: '#FFFFFF', fontSize: '10.5px', fontWeight: 700 }}>% w.r.t Scope:</span>
-                      <span style={{ color: isScopePersisted ? colors.progBandHighlight : '#CBD5E1', fontSize: '11.5px', fontWeight: 800 }}>
-                        {pctStr}
-                      </span>
-                    </div>
+                    {pctStr}
                   </th>
                 );
               })}
+              <th
+                style={{
+                  padding: '4px 4px',
+                  border: cellBorder,
+                  borderBottom: '1px solid #0F2744',
+                  background: colors.progBandBg,
+                  backgroundColor: colors.progBandBg,
+                  color: '#FFFFFF',
+                  verticalAlign: 'middle',
+                  textAlign: 'center',
+                  boxSizing: 'border-box',
+                  overflow: 'visible'
+                }}
+              />
             </tr>
 
-            {/* ROW 3: SUB-COLUMNS (No. of ISO Sheet | InchDia) */}
-            <tr style={{ background: colors.subHeaderBg, backgroundColor: colors.subHeaderBg, color: colors.subHeaderText }}>
+            {/* ROW 4: SUB-COLUMN HEADERS (Project, AG / UG, Overall Scope ID, Fresh / Revision, No. of ISO Sheet, InchDia, Remarks) */}
+            <tr className="header-subcols-row" style={{ background: colors.subHeaderBg, backgroundColor: colors.subHeaderBg, color: colors.subHeaderText }}>
+              <th style={{
+                padding: '5px 4px',
+                border: cellBorder,
+                borderBottom: '2px solid #1F4E79',
+                background: colors.subHeaderBg,
+                backgroundColor: colors.subHeaderBg,
+                color: colors.subHeaderText,
+                fontSize: '11px',
+                fontWeight: 800,
+                verticalAlign: 'middle',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+                overflow: 'visible'
+              }}>
+                Project
+              </th>
+              <th style={{
+                padding: '5px 4px',
+                border: cellBorder,
+                borderBottom: '2px solid #1F4E79',
+                background: colors.subHeaderBg,
+                backgroundColor: colors.subHeaderBg,
+                color: colors.subHeaderText,
+                fontSize: '11px',
+                fontWeight: 800,
+                verticalAlign: 'middle',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+                overflow: 'visible'
+              }}>
+                AG / UG
+              </th>
+              <th style={{
+                padding: '5px 4px',
+                border: cellBorder,
+                borderBottom: '2px solid #1F4E79',
+                background: colors.subHeaderBg,
+                backgroundColor: colors.subHeaderBg,
+                color: colors.subHeaderText,
+                fontSize: '11px',
+                fontWeight: 800,
+                verticalAlign: 'middle',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+                overflow: 'visible'
+              }}>
+                Overall Scope ID
+              </th>
+              <th style={{
+                padding: '5px 4px',
+                border: cellBorder,
+                borderRight: groupBorderRight,
+                borderBottom: '2px solid #1F4E79',
+                background: colors.subHeaderBg,
+                backgroundColor: colors.subHeaderBg,
+                color: colors.subHeaderText,
+                fontSize: '11px',
+                fontWeight: 800,
+                verticalAlign: 'middle',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+                overflow: 'visible'
+              }}>
+                Fresh / Revision
+              </th>
               {activityList.map((act) => (
                 <React.Fragment key={act.key + '_subcols'}>
                   <th style={{
                     padding: '5px 3px',
                     border: cellBorder,
                     borderRight: cellBorder,
-                    borderBottom: '2px solid #005691',
+                    borderBottom: '2px solid #1F4E79',
                     background: colors.subHeaderBg,
                     backgroundColor: colors.subHeaderBg,
                     color: colors.subHeaderText,
                     fontSize: '10.5px',
-                    fontWeight: 700,
+                    fontWeight: 800,
+                    verticalAlign: 'middle',
                     textAlign: 'center',
                     boxSizing: 'border-box',
                     overflow: 'visible'
@@ -1043,12 +1131,13 @@ export default function DprReportTable({
                     padding: '5px 3px',
                     border: cellBorder,
                     borderRight: groupBorderRight,
-                    borderBottom: '2px solid #005691',
+                    borderBottom: '2px solid #1F4E79',
                     background: colors.subHeaderBg,
                     backgroundColor: colors.subHeaderBg,
                     color: colors.subHeaderText,
                     fontSize: '10.5px',
-                    fontWeight: 700,
+                    fontWeight: 800,
+                    verticalAlign: 'middle',
                     textAlign: 'center',
                     boxSizing: 'border-box',
                     overflow: 'visible'
@@ -1057,6 +1146,22 @@ export default function DprReportTable({
                   </th>
                 </React.Fragment>
               ))}
+              <th style={{
+                padding: '5px 4px',
+                border: cellBorder,
+                borderBottom: '2px solid #1F4E79',
+                background: colors.subHeaderBg,
+                backgroundColor: colors.subHeaderBg,
+                color: colors.subHeaderText,
+                fontSize: '11px',
+                fontWeight: 800,
+                verticalAlign: 'middle',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+                overflow: 'visible'
+              }}>
+                Remarks
+              </th>
             </tr>
           </thead>
 
@@ -1122,16 +1227,17 @@ export default function DprReportTable({
               <td
                 rowSpan={6}
                 style={{
-                  padding: '10px',
+                  padding: '8px',
                   border: cellBorder,
-                  borderRight: '1.5px solid #CBD5E1',
+                  borderRight: '1.5px solid #1F4E79',
                   fontWeight: 800,
-                  fontSize: '14.5px',
-                  color: colors.textPrimary,
-                  background: isDark ? '#1E293B' : '#F8FAFC',
+                  fontSize: '14px',
+                  color: '#000000',
+                  background: '#FFFFFF',
+                  backgroundColor: '#FFFFFF',
                   verticalAlign: 'middle',
                   textAlign: 'center',
-                  letterSpacing: '0.4px'
+                  letterSpacing: '0.3px'
                 }}
               >
                 {projectName || 'Project'}
@@ -1487,16 +1593,19 @@ export default function DprReportTable({
             {/* ---------------- 8. UG + AG ACTIVITY WISE PROGRESS % COMPLETED ---------------- */}
             <tr style={{
               background: colors.progRowBg,
+              backgroundColor: colors.progRowBg,
               borderTop: `1.5px solid ${colors.progRowBorder}`,
               borderBottom: `1.5px solid ${colors.progRowBorder}`,
-              height: '36px'
+              height: '34px'
             }}>
               <td colSpan={4} style={{
-                padding: '8px 12px',
+                padding: '6px 10px',
                 border: cellBorder,
-                borderRight: '2px solid #005691',
+                borderRight: '2px solid #1F4E79',
                 fontWeight: 800,
-                fontSize: '12.5px',
+                fontSize: '12px',
+                background: colors.progRowBg,
+                backgroundColor: colors.progRowBg,
                 color: colors.progRowText,
                 textAlign: 'left'
               }}>
@@ -1583,16 +1692,19 @@ export default function DprReportTable({
             {/* ---------------- 10. UG + AG FRESH & REVISION & VOID ---------------- */}
             <tr style={{
               background: colors.finalRowBg,
+              backgroundColor: colors.finalRowBg,
               borderTop: `2px solid ${colors.finalRowBorder}`,
               borderBottom: `2px solid ${colors.finalRowBorder}`,
-              height: '38px'
+              height: '34px'
             }}>
               <td colSpan={4} style={{
-                padding: '8px 12px',
+                padding: '6px 10px',
                 border: cellBorder,
-                borderRight: '2px solid #005691',
+                borderRight: '2px solid #1F4E79',
                 fontWeight: 900,
-                fontSize: '13px',
+                fontSize: '12.5px',
+                background: colors.finalRowBg,
+                backgroundColor: colors.finalRowBg,
                 color: colors.finalRowText,
                 textAlign: 'left'
               }}>

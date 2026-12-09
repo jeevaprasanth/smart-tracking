@@ -91,7 +91,7 @@ const DEFAULT_INR_PER_CURRENCY_UNIT = {
   EUR: 90.5,
   GBP: 106,
   AED: 22.75,
-  SAR: 22.27,
+  SAR: 24.71,
   QAR: 22.94,
   KWD: 272,
   OMR: 216.9,
@@ -144,17 +144,24 @@ function getExchangeRateForCurrency(targetCurrency, ratesMap = DEFAULT_INR_PER_C
   return Number.isFinite(fallback) && fallback > 0 ? fallback : 1;
 }
 
-function convertInrToCurrency(inrAmount, targetCurrency, ratesMap = DEFAULT_INR_PER_CURRENCY_UNIT) {
-  const num = Number(inrAmount);
-  const safeInr = Number.isFinite(num) && num >= 0 ? num : 0;
-  const divisor = getExchangeRateForCurrency(targetCurrency, ratesMap);
-  return Math.round((safeInr / divisor) * 100) / 100;
-}
-
 function formatExchangeRate(rate) {
   const num = Number(rate);
   if (!Number.isFinite(num) || num <= 0) return '1.00';
   return num >= 1 ? num.toFixed(2) : num.toFixed(4);
+}
+
+function getEffectiveExchangeRate(targetCurrency, ratesMap = DEFAULT_INR_PER_CURRENCY_UNIT) {
+  const raw = getExchangeRateForCurrency(targetCurrency, ratesMap);
+  if (normalizeCurrencyCode(targetCurrency) === 'INR') return 1;
+  const rounded = raw >= 1 ? Math.round(raw * 100) / 100 : Math.round(raw * 10000) / 10000;
+  return rounded > 0 ? rounded : 1;
+}
+
+function convertInrToCurrency(inrAmount, targetCurrency, ratesMap = DEFAULT_INR_PER_CURRENCY_UNIT) {
+  const num = Number(inrAmount);
+  const safeInr = Number.isFinite(num) && num >= 0 ? num : 0;
+  const divisor = getEffectiveExchangeRate(targetCurrency, ratesMap);
+  return Math.round((safeInr / divisor) * 100) / 100;
 }
 
 function getCurrencyMeta(code) {
@@ -179,6 +186,39 @@ function formatMoney(amount, currencyCode) {
     maximumFractionDigits: 2
   });
   return meta.spaced ? `${meta.symbol} ${formattedNumber}` : `${meta.symbol}${formattedNumber}`;
+}
+
+function formatConvertedFieldDisplay(amount, currencyCode) {
+  const num = Number(amount);
+  const safe = Number.isFinite(num) ? num : 0;
+  const normalized = normalizeCurrencyCode(currencyCode);
+  const meta = getCurrencyMeta(normalized);
+  if (safe === 0) {
+    return meta.spaced ? `${meta.symbol} 0` : `${meta.symbol}0`;
+  }
+  const formattedNumber = safe.toLocaleString(normalized === 'INR' ? 'en-IN' : 'en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const baseText = meta.spaced ? `${meta.symbol} ${formattedNumber}` : `${meta.symbol}${formattedNumber}`;
+  return normalized !== 'INR' ? `${baseText} ${normalized}` : baseText;
+}
+
+function formatConvertedRateDisplay(rateValue, currencyCode) {
+  const num = Number(rateValue);
+  const safe = Number.isFinite(num) && num >= 0 ? num : 0;
+  const normalized = normalizeCurrencyCode(currencyCode);
+  const meta = getCurrencyMeta(normalized);
+  if (safe === 0) {
+    return meta.spaced ? `${meta.symbol} 0` : `${meta.symbol}0`;
+  }
+  const rounded4 = Math.round(safe * 10000) / 10000;
+  const formattedNumber = rounded4.toLocaleString(normalized === 'INR' ? 'en-IN' : 'en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  });
+  const baseText = meta.spaced ? `${meta.symbol} ${formattedNumber}` : `${meta.symbol}${formattedNumber}`;
+  return normalized !== 'INR' ? `${baseText} ${normalized}` : baseText;
 }
 
 function formatNumber(val) {
@@ -957,10 +997,21 @@ export default function ActivityCostTracking({
   );
 
   const currentExchangeRate = useMemo(
-    () => getExchangeRateForCurrency(normalizedSelectedCurrency, exchangeRatesMap),
+    () => getEffectiveExchangeRate(normalizedSelectedCurrency, exchangeRatesMap),
     [normalizedSelectedCurrency, exchangeRatesMap]
   );
 
+  // Display-only Converted Rate: Rate (INR) / Exchange Rate (INR if base currency selected)
+  const liveConvertedRate = useMemo(() => {
+    const r = parseFloat(rate);
+    const safeR = Number.isFinite(r) && r > 0 ? r : 0;
+    if (safeR === 0) return 0;
+    if (normalizedSelectedCurrency === 'INR') return safeR;
+    const divisor = currentExchangeRate > 0 ? currentExchangeRate : 1;
+    return Math.round((safeR / divisor) * 10000) / 10000;
+  }, [rate, normalizedSelectedCurrency, currentExchangeRate]);
+
+  // Automatically convert Total Amount (INR) into selected currency using active exchange rate
   const liveConvertedTotal = useMemo(
     () => convertInrToCurrency(liveTotal, normalizedSelectedCurrency, exchangeRatesMap),
     [liveTotal, normalizedSelectedCurrency, exchangeRatesMap]
@@ -2488,14 +2539,20 @@ export default function ActivityCostTracking({
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(160px, 1.3fr) minmax(90px, 0.75fr) minmax(115px, 0.9fr) minmax(135px, 1.05fr) minmax(145px, 1.1fr) auto auto',
-            gap: '12px',
-            alignItems: 'end'
-          }}
-        >
+        <style>{`
+          .activity-cost-entry-grid {
+            display: grid;
+            grid-template-columns: minmax(125px, 1.05fr) minmax(82px, 0.65fr) minmax(100px, 0.8fr) minmax(125px, 0.95fr) minmax(125px, 0.95fr) minmax(145px, 1.1fr) auto auto;
+            gap: 10px;
+            align-items: end;
+          }
+          @media (max-width: 1180px) {
+            .activity-cost-entry-grid {
+              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+            }
+          }
+        `}</style>
+        <div className="activity-cost-entry-grid">
           {/* Description Column */}
           <div>
             <label style={labelStyle} htmlFor="cost-desc-input">
@@ -2606,6 +2663,33 @@ export default function ActivityCostTracking({
             </div>
           </div>
 
+          {/* Read-only Converted Rate (Display-only: Rate INR / Exchange Rate) */}
+          <div>
+            <label style={labelStyle}>Converted Rate</label>
+            <div
+              title={
+                normalizedSelectedCurrency === 'INR'
+                  ? 'Base Currency (INR) selected — equals Rate (INR)'
+                  : `Rate (INR) ÷ Exchange Rate (1 ${currencyMeta.code} = ₹${formatExchangeRate(currentExchangeRate)})`
+              }
+              style={{
+                padding: '9px 10px',
+                borderRadius: '10px',
+                background: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
+                border: isDark ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid #BFDBFE',
+                color: isDark ? '#7DD3FC' : '#1D4ED8',
+                fontSize: '13px',
+                fontWeight: 800,
+                fontFamily: 'var(--font-mono)',
+                textAlign: 'right',
+                whiteSpace: 'nowrap',
+                boxSizing: 'border-box'
+              }}
+            >
+              {formatConvertedRateDisplay(liveConvertedRate, normalizedSelectedCurrency)}
+            </div>
+          </div>
+
           {/* Live Total Amount (INR) = Qty * Rate (INR) */}
           <div>
             <label style={labelStyle}>Total Amount (INR)</label>
@@ -2629,7 +2713,9 @@ export default function ActivityCostTracking({
 
           {/* Read-only Converted Amount (Selected Currency) */}
           <div>
-            <label style={labelStyle}>Converted Amount</label>
+            <label style={labelStyle}>
+              {normalizedSelectedCurrency !== 'INR' ? `Converted Amount (${currencyMeta.code})` : 'Converted Amount'}
+            </label>
             <div
               title={`Selected Currency: ${currencyMeta.symbol} ${currencyMeta.code} | Exchange Rate Used: 1 ${currencyMeta.code} = ₹${formatExchangeRate(currentExchangeRate)}`}
               style={{
@@ -2645,7 +2731,7 @@ export default function ActivityCostTracking({
                 whiteSpace: 'nowrap'
               }}
             >
-              {formatMoney(liveConvertedTotal, normalizedSelectedCurrency)}
+              {formatConvertedFieldDisplay(liveConvertedTotal, normalizedSelectedCurrency)}
             </div>
           </div>
 

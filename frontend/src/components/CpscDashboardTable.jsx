@@ -366,24 +366,48 @@ export default function CpscDashboardTable({
           fontFamily: "'Poppins', Arial, sans-serif",
           textAlign: 'center'
         }}>
-          {/* ==================== TABLE HEADERS ==================== */}
+          {/* ==================== TABLE HEADERS (4 EXCEL-STYLE ROWS) ==================== */}
           <thead>
-            {/* Main Header Row */}
-            <tr className="header-primary-row" style={{ background: '#0F2744', color: '#FFFFFF', fontWeight: 700 }}>
-              <th rowSpan={3} style={thStyle({ width: '130px', background: '#0F2744', borderRight: '1.5px solid #334155', fontSize: '13px', fontWeight: 800, color: '#FFFFFF' })}>
-                Project
+            {/* ROW 1: FULL-WIDTH DARK NAVY TITLE ROW */}
+            <tr className="header-title-row" style={{ background: '#1F4E79', color: '#FFFFFF', fontWeight: 800 }}>
+              <th
+                colSpan={16}
+                style={thStyle({
+                  background: '#1F4E79',
+                  color: '#FFFFFF',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  letterSpacing: '0.4px',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                  padding: '7px 10px',
+                  borderColor: '#0F2744',
+                  borderBottom: '1px solid #0F2744'
+                })}
+              >
+                CPSC STATUS - {projectName || 'PROJECT'}
               </th>
-              <th rowSpan={3} style={thStyle({ width: '90px', background: '#0F2744', borderRight: '1.5px solid #334155', fontSize: '13px', fontWeight: 800, color: '#FFFFFF' })}>
-                AG / UG
-              </th>
-              <th rowSpan={3} style={thStyle({ width: '140px', background: '#0F2744', borderRight: '1.5px solid #334155', fontSize: '13px', fontWeight: 800, color: '#FFFFFF' })}>
-                Overall Scope ID
-              </th>
-              <th rowSpan={3} style={thStyle({ width: '120px', background: '#0F2744', borderRight: '2px solid #005691', fontSize: '13px', fontWeight: 800, color: '#FFFFFF' })}>
-                Fresh / Revision
+            </tr>
+
+            {/* ROW 2: PROJECT BANNER + 6 LIGHT-BLUE ACTIVITY HEADINGS */}
+            <tr className="header-primary-row" style={{ background: '#BDD7EE', color: '#0F2744', fontWeight: 800 }}>
+              <th
+                colSpan={4}
+                className="header-project-banner"
+                style={thStyle({
+                  background: '#BDD7EE',
+                  color: '#000000',
+                  fontSize: '12.5px',
+                  fontWeight: 800,
+                  padding: '7px 8px',
+                  borderRight: '1.5px solid #1F4E79',
+                  borderBottom: '1px solid #1F4E79'
+                })}
+              >
+                {projectName || 'PROJECT'}
               </th>
 
-              {/* 6 Activity Major Headings (Light Cyan / Blue) */}
+              {/* 6 Activity Major Headings (Light Blue) */}
               {activityList.map((act) => (
                 <th
                   key={act.key}
@@ -391,13 +415,13 @@ export default function CpscDashboardTable({
                   className="activity-main-header"
                   style={{
                     ...thStyle(),
-                    background: '#CFF8FF',
-                    color: '#0F3D63',
-                    fontSize: '13px',
+                    background: '#BDD7EE',
+                    color: '#0F2744',
+                    fontSize: '12.5px',
                     fontWeight: 800,
-                    padding: '8px 10px',
-                    borderRight: '1.5px solid #94A3B8',
-                    borderBottom: '1px solid #67E8F9'
+                    padding: '7px 8px',
+                    borderRight: '1.5px solid #1F4E79',
+                    borderBottom: '1px solid #1F4E79'
                   }}
                 >
                   {act.title}
@@ -405,8 +429,24 @@ export default function CpscDashboardTable({
               ))}
             </tr>
 
-            {/* Top Progress Row: % w.r.t. Scope */}
-            <tr className="header-prog-row" style={{ background: '#173E6D', color: '#FFFFFF' }}>
+            {/* ROW 3: PROGRESS ROW (% w.r.t. Scope + Stage Percentages) */}
+            <tr className="header-prog-row" style={{ background: '#1F4E79', color: '#FFFFFF' }}>
+              <th
+                colSpan={4}
+                className="header-prog-label"
+                style={thStyle({
+                  background: '#1F4E79',
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  padding: '5px 8px',
+                  borderColor: '#0F2744',
+                  borderRight: '1.5px solid #0F2744',
+                  borderBottom: '1px solid #0F2744'
+                })}
+              >
+                % w.r.t. Scope
+              </th>
               {activityList.map((act) => {
                 const actLatestInchDia = (act.data.ug.fresh?.inchdia || 0) +
                   (act.data.ug.revision?.inchdia || 0) +
@@ -421,32 +461,42 @@ export default function CpscDashboardTable({
                     colSpan={2}
                     style={{
                       ...thStyle(),
-                      background: '#173E6D',
-                      color: isScopePersisted ? '#38BDF8' : '#94A3B8',
+                      background: '#1F4E79',
+                      color: '#FFFFFF',
                       fontSize: '12.5px',
                       fontWeight: 800,
-                      padding: '6px 8px',
-                      borderRight: '1.5px solid #334155',
-                      borderBottom: '1px solid #334155'
+                      padding: '5px 6px',
+                      borderColor: '#0F2744',
+                      borderRight: '1.5px solid #0F2744',
+                      borderBottom: '1px solid #0F2744'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                      <span style={{ color: '#E2E8F0', fontSize: '11px', fontWeight: 600 }}>% w.r.t. Scope:</span>
-                      <span style={{ fontSize: '13px', color: isScopePersisted ? '#38BDF8' : '#CBD5E1', fontWeight: 700 }}>{pctStr}</span>
-                    </div>
+                    {pctStr}
                   </th>
                 );
               })}
             </tr>
 
-            {/* Sub-Column Headings: No of ISO Sheet | Inch Dia */}
-            <tr className="header-subcols-row" style={{ background: '#F1F5F9', color: '#111827', fontWeight: 700, fontSize: '11.5px' }}>
+            {/* ROW 4: SUB-COLUMN HEADERS (Project | AG / UG | Overall Scope ID | Fresh / Revision | No of ISO Sheet | Inch Dia) */}
+            <tr className="header-subcols-row" style={{ background: '#DDEBF7', color: '#000000', fontWeight: 800, fontSize: '11.5px' }}>
+              <th style={{ ...thStyle(), width: '130px', background: '#DDEBF7', color: '#000000', fontWeight: 800, borderRight: '1px solid #334155', borderBottom: '2px solid #1F4E79' }}>
+                Project
+              </th>
+              <th style={{ ...thStyle(), width: '90px', background: '#DDEBF7', color: '#000000', fontWeight: 800, borderRight: '1px solid #334155', borderBottom: '2px solid #1F4E79' }}>
+                AG / UG
+              </th>
+              <th style={{ ...thStyle(), width: '140px', background: '#DDEBF7', color: '#000000', fontWeight: 800, borderRight: '1px solid #334155', borderBottom: '2px solid #1F4E79' }}>
+                Overall Scope ID
+              </th>
+              <th style={{ ...thStyle(), width: '120px', background: '#DDEBF7', color: '#000000', fontWeight: 800, borderRight: '1.5px solid #1F4E79', borderBottom: '2px solid #1F4E79' }}>
+                Fresh / Revision
+              </th>
               {activityList.map((act) => (
                 <React.Fragment key={act.key + '_subcols'}>
-                  <th style={{ ...thStyle(), width: '85px', background: '#E2E8F0', color: '#111827', fontWeight: 700, borderRight: '1px solid #CBD5E1', borderBottom: '2px solid #005691' }}>
+                  <th style={{ ...thStyle(), width: '85px', background: '#DDEBF7', color: '#000000', fontWeight: 800, borderRight: '1px solid #334155', borderBottom: '2px solid #1F4E79' }}>
                     No of ISO Sheet
                   </th>
-                  <th style={{ ...thStyle(), width: '95px', background: '#E2E8F0', color: '#111827', fontWeight: 700, borderRight: '1.5px solid #94A3B8', borderBottom: '2px solid #005691' }}>
+                  <th style={{ ...thStyle(), width: '95px', background: '#DDEBF7', color: '#000000', fontWeight: 800, borderRight: '1.5px solid #1F4E79', borderBottom: '2px solid #1F4E79' }}>
                     Inch Dia
                   </th>
                 </React.Fragment>
@@ -468,10 +518,10 @@ export default function CpscDashboardTable({
                     style={{
                       ...tdStyle(),
                       fontWeight: 800,
-                      fontSize: '15px',
-                      color: '#0F2744',
-                      background: isDark ? '#1E293B' : '#F8FAFC',
-                      borderRight: '1.5px solid #CBD5E1',
+                      fontSize: '14.5px',
+                      color: '#000000',
+                      background: '#FFFFFF',
+                      borderRight: '1.5px solid #334155',
                       verticalAlign: 'middle',
                       textAlign: 'center'
                     }}
@@ -486,9 +536,9 @@ export default function CpscDashboardTable({
                     style={{
                       ...tdStyle(),
                       fontWeight: 800,
-                      color: '#047857',
-                      background: '#ECFDF5',
-                      borderRight: '1.5px solid #CBD5E1'
+                      color: '#000000',
+                      background: '#FFFFFF',
+                      borderRight: '1.5px solid #334155'
                     }}
                   >
                     UG
@@ -502,10 +552,10 @@ export default function CpscDashboardTable({
                       ...tdStyle(),
                       background: '#FFFFFF',
                       padding: '6px 8px',
-                      borderRight: '1.5px solid #CBD5E1',
+                      borderRight: '1.5px solid #334155',
                       fontWeight: 800,
-                      color: '#047857',
-                      fontSize: '14px'
+                      color: '#000000',
+                      fontSize: '13.5px'
                     }}
                   >
                     {displayUgScope !== null && displayUgScope !== undefined ? formatTableNumber(displayUgScope) : '-'}
@@ -547,8 +597,8 @@ export default function CpscDashboardTable({
                   ))}
                 </tr>
 
-                {/* 1.3 UG-Total Summary Row (Mint / Light Green #D9F8E6) with + / − control */}
-                <tr className="row-ug-total" style={{ background: '#D9F8E6', fontWeight: 800, color: '#065F46' }}>
+                {/* 1.3 UG-Total Summary Row (Excel Green #E2EFDA) with + / − control */}
+                <tr className="row-ug-total" style={{ background: '#E2EFDA', fontWeight: 800, color: '#000000' }}>
                   <td
                     colSpan={2}
                     onClick={() => setIsUgExpanded(prev => !prev)}
@@ -558,9 +608,10 @@ export default function CpscDashboardTable({
                       textAlign: 'left',
                       paddingLeft: '12px',
                       fontWeight: 800,
-                      fontSize: '13px',
-                      color: '#065F46',
-                      borderRight: '1.5px solid #CBD5E1'
+                      fontSize: '12.5px',
+                      color: '#000000',
+                      background: '#E2EFDA',
+                      borderRight: '1.5px solid #334155'
                     }}
                     title="Click to collapse UG details"
                   >
@@ -570,7 +621,7 @@ export default function CpscDashboardTable({
                     </div>
                   </td>
 
-                  <td style={{ ...tdStyle(), fontWeight: 800, color: '#065F46', borderRight: '2px solid #005691' }}>
+                  <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '2px solid #1F4E79' }}>
                     Total
                   </td>
 
@@ -580,10 +631,10 @@ export default function CpscDashboardTable({
                     const totalInch = isActAvail ? (act.data.ug.fresh?.inchdia || 0) + (act.data.ug.revision?.inchdia || 0) : null;
                     return (
                       <React.Fragment key={act.key + '_ug_tot'}>
-                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA' }}>
                           {formatTableNumber(totalIso)}
                         </td>
-                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B', borderRight: '1.5px solid #94A3B8' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '1.5px solid #1F4E79' }}>
                           {formatTableNumber(totalInch)}
                         </td>
                       </React.Fragment>
@@ -593,17 +644,17 @@ export default function CpscDashboardTable({
               </>
             ) : (
               /* 1. UG Collapsed Row */
-              <tr className="row-ug-total" style={{ background: '#D9F8E6', fontWeight: 800, color: '#065F46' }}>
+              <tr className="row-ug-total" style={{ background: '#E2EFDA', fontWeight: 800, color: '#000000' }}>
                 <td
                   rowSpan={projectRowSpan}
                   className="cell-project"
                   style={{
                     ...tdStyle(),
                     fontWeight: 800,
-                    fontSize: '15px',
-                    color: '#0F2744',
-                    background: isDark ? '#1E293B' : '#F8FAFC',
-                    borderRight: '1.5px solid #CBD5E1',
+                    fontSize: '14.5px',
+                    color: '#000000',
+                    background: '#FFFFFF',
+                    borderRight: '1.5px solid #334155',
                     verticalAlign: 'middle',
                     textAlign: 'center'
                   }}
@@ -619,9 +670,10 @@ export default function CpscDashboardTable({
                     textAlign: 'left',
                     paddingLeft: '10px',
                     fontWeight: 800,
-                    fontSize: '13px',
-                    color: '#065F46',
-                    borderRight: '1.5px solid #CBD5E1'
+                    fontSize: '12.5px',
+                    color: '#000000',
+                    background: '#E2EFDA',
+                    borderRight: '1.5px solid #334155'
                   }}
                   title="Click to expand UG details"
                 >
@@ -631,11 +683,11 @@ export default function CpscDashboardTable({
                   </div>
                 </td>
 
-                <td style={{ ...tdStyle(), fontWeight: 800, color: '#047857', borderRight: '1.5px solid #CBD5E1' }}>
+                <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '1.5px solid #334155' }}>
                   {displayUgScope !== null && displayUgScope !== undefined ? formatTableNumber(displayUgScope) : '-'}
                 </td>
 
-                <td style={{ ...tdStyle(), fontWeight: 800, color: '#065F46', borderRight: '2px solid #005691' }}>
+                <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '2px solid #1F4E79' }}>
                   UG-Total
                 </td>
 
@@ -645,10 +697,10 @@ export default function CpscDashboardTable({
                   const totalInch = isActAvail ? (act.data.ug.fresh?.inchdia || 0) + (act.data.ug.revision?.inchdia || 0) : null;
                   return (
                     <React.Fragment key={act.key + '_ug_tot_c'}>
-                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA' }}>
                         {formatTableNumber(totalIso)}
                       </td>
-                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#064E3B', borderRight: '1.5px solid #94A3B8' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '1.5px solid #1F4E79' }}>
                         {formatTableNumber(totalInch)}
                       </td>
                     </React.Fragment>
@@ -668,9 +720,9 @@ export default function CpscDashboardTable({
                     style={{
                       ...tdStyle(),
                       fontWeight: 800,
-                      color: '#075985',
-                      background: '#F0F9FF',
-                      borderRight: '1.5px solid #CBD5E1'
+                      color: '#000000',
+                      background: '#FFFFFF',
+                      borderRight: '1.5px solid #334155'
                     }}
                   >
                     AG
@@ -683,16 +735,16 @@ export default function CpscDashboardTable({
                       ...tdStyle(),
                       background: '#FFFFFF',
                       padding: '6px 8px',
-                      borderRight: '1.5px solid #CBD5E1',
+                      borderRight: '1.5px solid #334155',
                       fontWeight: 800,
-                      color: '#0284C7',
-                      fontSize: '14px'
+                      color: '#000000',
+                      fontSize: '13.5px'
                     }}
                   >
                     {displayAgScope !== null && displayAgScope !== undefined ? formatTableNumber(displayAgScope) : '-'}
                   </td>
 
-                  <td className="cell-fresh-label" style={{ ...tdStyle(), fontWeight: 700, color: '#111827', borderRight: '2px solid #005691' }}>
+                  <td className="cell-fresh-label" style={{ ...tdStyle(), fontWeight: 700, color: '#000000', borderRight: '2px solid #1F4E79' }}>
                     Fresh
                   </td>
 
@@ -701,7 +753,7 @@ export default function CpscDashboardTable({
                       <td style={tdStyle()}>
                         {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.iso_count : null)}
                       </td>
-                      <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #1F4E79' }}>
                         {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.fresh?.inchdia : null)}
                       </td>
                     </React.Fragment>
@@ -710,7 +762,7 @@ export default function CpscDashboardTable({
 
                 {/* 2.2 AG Revision */}
                 <tr className="row-ag-rev" style={{ background: '#FFFFFF' }}>
-                  <td className="cell-rev-label" style={{ ...tdStyle(), fontWeight: 700, color: '#111827', borderRight: '2px solid #005691' }}>
+                  <td className="cell-rev-label" style={{ ...tdStyle(), fontWeight: 700, color: '#000000', borderRight: '2px solid #1F4E79' }}>
                     Revision
                   </td>
 
@@ -719,15 +771,15 @@ export default function CpscDashboardTable({
                       <td style={tdStyle()}>
                         {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.iso_count : null)}
                       </td>
-                      <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #1F4E79' }}>
                         {formatTableNumber(act.data.is_available !== false && act.data.ag.is_available !== false ? act.data.ag.revision?.inchdia : null)}
                       </td>
                     </React.Fragment>
                   ))}
                 </tr>
 
-                {/* 2.3 AG-Total Summary Row (Light Blue / Cyan #E0F2FE) with + / − control */}
-                <tr className="row-ag-total" style={{ background: '#E0F2FE', fontWeight: 800, color: '#075985' }}>
+                {/* 2.3 AG-Total Summary Row (Excel Green #E2EFDA) with + / − control */}
+                <tr className="row-ag-total" style={{ background: '#E2EFDA', fontWeight: 800, color: '#000000' }}>
                   <td
                     colSpan={2}
                     onClick={() => setIsAgExpanded(prev => !prev)}
@@ -737,9 +789,10 @@ export default function CpscDashboardTable({
                       textAlign: 'left',
                       paddingLeft: '12px',
                       fontWeight: 800,
-                      fontSize: '13px',
-                      color: '#075985',
-                      borderRight: '1.5px solid #CBD5E1'
+                      fontSize: '12.5px',
+                      color: '#000000',
+                      background: '#E2EFDA',
+                      borderRight: '1.5px solid #334155'
                     }}
                     title="Click to collapse AG details"
                   >
@@ -749,7 +802,7 @@ export default function CpscDashboardTable({
                     </div>
                   </td>
 
-                  <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '2px solid #005691' }}>
+                  <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '2px solid #1F4E79' }}>
                     Total
                   </td>
 
@@ -759,10 +812,10 @@ export default function CpscDashboardTable({
                     const totalInch = isActAvail ? (act.data.ag.fresh?.inchdia || 0) + (act.data.ag.revision?.inchdia || 0) : null;
                     return (
                       <React.Fragment key={act.key + '_ag_tot'}>
-                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA' }}>
                           {formatTableNumber(totalIso)}
                         </td>
-                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '1.5px solid #94A3B8' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '1.5px solid #1F4E79' }}>
                           {formatTableNumber(totalInch)}
                         </td>
                       </React.Fragment>
@@ -772,7 +825,7 @@ export default function CpscDashboardTable({
               </>
             ) : (
               /* 2. AG Collapsed Row */
-              <tr className="row-ag-total" style={{ background: '#E0F2FE', fontWeight: 800, color: '#075985' }}>
+              <tr className="row-ag-total" style={{ background: '#E2EFDA', fontWeight: 800, color: '#000000' }}>
                 <td
                   onClick={() => setIsAgExpanded(prev => !prev)}
                   style={{
@@ -781,9 +834,10 @@ export default function CpscDashboardTable({
                     textAlign: 'left',
                     paddingLeft: '10px',
                     fontWeight: 800,
-                    fontSize: '13px',
-                    color: '#075985',
-                    borderRight: '1.5px solid #CBD5E1'
+                    fontSize: '12.5px',
+                    color: '#000000',
+                    background: '#E2EFDA',
+                    borderRight: '1.5px solid #334155'
                   }}
                   title="Click to expand AG details"
                 >
@@ -793,11 +847,11 @@ export default function CpscDashboardTable({
                   </div>
                 </td>
 
-                <td style={{ ...tdStyle(), fontWeight: 800, color: '#0284C7', borderRight: '1.5px solid #CBD5E1' }}>
+                <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '1.5px solid #334155' }}>
                   {displayAgScope !== null && displayAgScope !== undefined ? formatTableNumber(displayAgScope) : '-'}
                 </td>
 
-                <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '2px solid #005691' }}>
+                <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '2px solid #1F4E79' }}>
                   AG-Total
                 </td>
 
@@ -807,10 +861,10 @@ export default function CpscDashboardTable({
                   const totalInch = isActAvail ? (act.data.ag.fresh?.inchdia || 0) + (act.data.ag.revision?.inchdia || 0) : null;
                   return (
                     <React.Fragment key={act.key + '_ag_tot_c'}>
-                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA' }}>
                         {formatTableNumber(totalIso)}
                       </td>
-                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#075985', borderRight: '1.5px solid #94A3B8' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#E2EFDA', borderRight: '1.5px solid #1F4E79' }}>
                         {formatTableNumber(totalInch)}
                       </td>
                     </React.Fragment>
@@ -829,9 +883,9 @@ export default function CpscDashboardTable({
                     style={{
                       ...tdStyle(),
                       fontWeight: 800,
-                      color: '#0C4A6E',
-                      background: '#F0F9FF',
-                      borderRight: '1.5px solid #CBD5E1'
+                      color: '#000000',
+                      background: '#FFFFFF',
+                      borderRight: '1.5px solid #334155'
                     }}
                   >
                     UG + AG
@@ -842,16 +896,16 @@ export default function CpscDashboardTable({
                     style={{
                       ...tdStyle(),
                       fontWeight: 800,
-                      color: '#0C4A6E',
+                      color: '#000000',
                       background: '#FFFFFF',
-                      borderRight: '1.5px solid #CBD5E1',
-                      fontSize: '14px'
+                      borderRight: '1.5px solid #334155',
+                      fontSize: '13.5px'
                     }}
                   >
                     {isScopePersisted ? formatTableNumber(displayTotalScope) : '-'}
                   </td>
 
-                  <td style={{ ...tdStyle(), fontWeight: 700, color: '#111827', borderRight: '2px solid #005691' }}>
+                  <td style={{ ...tdStyle(), fontWeight: 700, color: '#000000', borderRight: '2px solid #1F4E79' }}>
                     Fresh
                   </td>
 
@@ -864,7 +918,7 @@ export default function CpscDashboardTable({
                         <td style={tdStyle()}>
                           {formatTableNumber(combFreshIso)}
                         </td>
-                        <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #1F4E79' }}>
                           {formatTableNumber(combFreshInch)}
                         </td>
                       </React.Fragment>
@@ -874,7 +928,7 @@ export default function CpscDashboardTable({
 
                 {/* 3.2 Combined Revision */}
                 <tr className="row-comb-rev" style={{ background: '#FFFFFF' }}>
-                  <td style={{ ...tdStyle(), fontWeight: 700, color: '#111827', borderRight: '2px solid #005691' }}>
+                  <td style={{ ...tdStyle(), fontWeight: 700, color: '#000000', borderRight: '2px solid #1F4E79' }}>
                     Revision
                   </td>
 
@@ -887,7 +941,7 @@ export default function CpscDashboardTable({
                         <td style={tdStyle()}>
                           {formatTableNumber(combRevIso)}
                         </td>
-                        <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #94A3B8' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 600, borderRight: '1.5px solid #1F4E79' }}>
                           {formatTableNumber(combRevInch)}
                         </td>
                       </React.Fragment>
@@ -895,8 +949,8 @@ export default function CpscDashboardTable({
                   })}
                 </tr>
 
-                {/* 3.3 AG + UG Total Summary Row (Light Cyan #CFF8FF) with + / − control */}
-                <tr className="row-ag-ug-total" style={{ background: '#CFF8FF', fontWeight: 800, color: '#0C4A6E' }}>
+                {/* 3.3 AG + UG Total Summary Row (Light Blue #DDEBF7) with + / − control */}
+                <tr className="row-ag-ug-total row-total-scope" style={{ background: '#DDEBF7', fontWeight: 800, color: '#000000' }}>
                   <td
                     colSpan={2}
                     onClick={() => setIsAgUgTotalExpanded(prev => !prev)}
@@ -906,9 +960,10 @@ export default function CpscDashboardTable({
                       textAlign: 'left',
                       paddingLeft: '12px',
                       fontWeight: 800,
-                      fontSize: '13px',
-                      color: '#0C4A6E',
-                      borderRight: '1.5px solid #CBD5E1'
+                      fontSize: '12.5px',
+                      color: '#000000',
+                      background: '#DDEBF7',
+                      borderRight: '1.5px solid #334155'
                     }}
                     title="Click to collapse AG + UG Total details"
                   >
@@ -918,7 +973,7 @@ export default function CpscDashboardTable({
                     </div>
                   </td>
 
-                  <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '2px solid #005691' }}>
+                  <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7', borderRight: '2px solid #1F4E79' }}>
                     Total Scope
                   </td>
 
@@ -936,10 +991,10 @@ export default function CpscDashboardTable({
 
                     return (
                       <React.Fragment key={act.key + '_ag_ug_tot'}>
-                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7' }}>
                           {formatTableNumber(combinedIso)}
                         </td>
-                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '1.5px solid #94A3B8' }}>
+                        <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7', borderRight: '1.5px solid #1F4E79' }}>
                           {formatTableNumber(combinedInch)}
                         </td>
                       </React.Fragment>
@@ -949,7 +1004,7 @@ export default function CpscDashboardTable({
               </>
             ) : (
               /* 3. AG + UG Total Collapsed Row */
-              <tr className="row-ag-ug-total" style={{ background: '#CFF8FF', fontWeight: 800, color: '#0C4A6E' }}>
+              <tr className="row-ag-ug-total row-total-scope" style={{ background: '#DDEBF7', fontWeight: 800, color: '#000000' }}>
                 <td
                   onClick={() => setIsAgUgTotalExpanded(prev => !prev)}
                   style={{
@@ -958,9 +1013,10 @@ export default function CpscDashboardTable({
                     textAlign: 'left',
                     paddingLeft: '10px',
                     fontWeight: 800,
-                    fontSize: '13px',
-                    color: '#0C4A6E',
-                    borderRight: '1.5px solid #CBD5E1'
+                    fontSize: '12.5px',
+                    color: '#000000',
+                    background: '#DDEBF7',
+                    borderRight: '1.5px solid #334155'
                   }}
                   title="Click to expand AG + UG Total details"
                 >
@@ -970,11 +1026,11 @@ export default function CpscDashboardTable({
                   </div>
                 </td>
 
-                <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '1.5px solid #CBD5E1' }}>
+                <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7', borderRight: '1.5px solid #334155' }}>
                   {isScopePersisted ? formatTableNumber(displayTotalScope) : '-'}
                 </td>
 
-                <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '2px solid #005691' }}>
+                <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7', borderRight: '2px solid #1F4E79' }}>
                   Total Scope
                 </td>
 
@@ -992,10 +1048,10 @@ export default function CpscDashboardTable({
 
                   return (
                     <React.Fragment key={act.key + '_ag_ug_tot_c'}>
-                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7' }}>
                         {formatTableNumber(combinedIso)}
                       </td>
-                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#0C4A6E', borderRight: '1.5px solid #94A3B8' }}>
+                      <td style={{ ...tdStyle(), fontWeight: 800, color: '#000000', background: '#DDEBF7', borderRight: '1.5px solid #1F4E79' }}>
                         {formatTableNumber(combinedInch)}
                       </td>
                     </React.Fragment>
@@ -1005,7 +1061,7 @@ export default function CpscDashboardTable({
             )}
 
             {/* ==================== 4. UG + AG ACTIVITY WISE PROGRESS % COMPLETED ==================== */}
-            <tr className="row-prog row-expander-hover" style={{ background: '#FFC000', backgroundColor: '#FFC000', fontWeight: 800, color: '#000000', borderTop: '2px solid #CBD5E1' }}>
+            <tr className="row-prog row-expander-hover" style={{ background: '#FFFFCC', backgroundColor: '#FFFFCC', fontWeight: 800, color: '#000000', borderTop: '1.5px solid #334155' }}>
               <td
                 colSpan={4}
                 onClick={() => setIsProgressExpanded(prev => !prev)}
@@ -1015,13 +1071,13 @@ export default function CpscDashboardTable({
                   cursor: 'pointer',
                   userSelect: 'none',
                   fontWeight: 800,
-                  fontSize: '13px',
+                  fontSize: '12.5px',
                   color: '#000000',
-                  background: '#FFC000',
-                  backgroundColor: '#FFC000',
+                  background: '#FFFFCC',
+                  backgroundColor: '#FFFFCC',
                   textAlign: 'left',
                   paddingLeft: '14px',
-                  borderRight: '2px solid #005691'
+                  borderRight: '2px solid #1F4E79'
                 }}
                 title={isProgressExpanded ? 'Click to collapse Progress % details' : 'Click to expand Progress % details'}
               >
@@ -1052,11 +1108,11 @@ export default function CpscDashboardTable({
                       style={{
                         ...tdStyle(),
                         fontWeight: 800,
-                        fontSize: '13.5px',
+                        fontSize: '13px',
                         color: '#000000',
-                        background: '#FFC000',
-                        backgroundColor: '#FFC000',
-                        borderRight: '1px solid #CBD5E1'
+                        background: '#FFFFCC',
+                        backgroundColor: '#FFFFCC',
+                        borderRight: '1px solid #334155'
                       }}
                     >
                       {isoPctStr}
@@ -1065,11 +1121,11 @@ export default function CpscDashboardTable({
                       style={{
                         ...tdStyle(),
                         fontWeight: 800,
-                        fontSize: '13.5px',
+                        fontSize: '13px',
                         color: '#000000',
-                        background: '#FFC000',
-                        backgroundColor: '#FFC000',
-                        borderRight: '1.5px solid #94A3B8'
+                        background: '#FFFFCC',
+                        backgroundColor: '#FFFFCC',
+                        borderRight: '1.5px solid #1F4E79'
                       }}
                     >
                       {inchPctStr}
@@ -1169,7 +1225,7 @@ export default function CpscDashboardTable({
             )}
 
             {/* ==================== 5. UG + AG VOID, DELETED (Rev-0,1,2...) ==================== */}
-            <tr className="row-void row-expander-hover" style={{ background: '#E0F4FF', fontWeight: 700, color: '#075985', borderTop: '1px solid #BAE6FD' }}>
+            <tr className="row-void row-expander-hover" style={{ background: '#DDEBF7', fontWeight: 700, color: '#000000', borderTop: '1px solid #334155' }}>
               <td
                 colSpan={4}
                 onClick={() => setIsVoidExpanded(prev => !prev)}
@@ -1179,11 +1235,12 @@ export default function CpscDashboardTable({
                   cursor: 'pointer',
                   userSelect: 'none',
                   fontWeight: 700,
-                  fontSize: '13px',
-                  color: '#075985',
+                  fontSize: '12.5px',
+                  color: '#000000',
+                  background: '#DDEBF7',
                   textAlign: 'left',
                   paddingLeft: '14px',
-                  borderRight: '2px solid #005691'
+                  borderRight: '2px solid #1F4E79'
                 }}
                 title={isVoidExpanded ? 'Click to collapse Void details' : 'Click to expand Void details'}
               >
@@ -1200,10 +1257,10 @@ export default function CpscDashboardTable({
 
                 return (
                   <React.Fragment key={act.key + '_void'}>
-                    <td style={{ ...tdStyle(), fontWeight: 700, color: '#0369A1' }}>
+                    <td style={{ ...tdStyle(), fontWeight: 700, color: '#000000', background: '#DDEBF7' }}>
                       {formatTableNumber(voidIso)}
                     </td>
-                    <td style={{ ...tdStyle(), fontWeight: 700, color: '#0369A1', borderRight: '1.5px solid #94A3B8' }}>
+                    <td style={{ ...tdStyle(), fontWeight: 700, color: '#000000', background: '#DDEBF7', borderRight: '1.5px solid #1F4E79' }}>
                       {formatTableNumber(voidInch)}
                     </td>
                   </React.Fragment>
@@ -1686,23 +1743,23 @@ export default function CpscDashboardTable({
 // Styling Helpers
 function thStyle(custom = {}) {
   return {
-    padding: '8px 6px',
-    border: '1px solid #64748B',
+    padding: '6px 5px',
+    border: '1px solid #334155',
     verticalAlign: 'middle',
-    fontSize: '12.5px',
+    fontSize: '12px',
     fontWeight: 700,
-    color: '#111827',
+    color: '#000000',
     ...custom
   };
 }
 
 function tdStyle(custom = {}) {
   return {
-    padding: '7px 6px',
-    border: '1px solid #CBD5E1',
+    padding: '5px 5px',
+    border: '1px solid #334155',
     verticalAlign: 'middle',
-    fontSize: '13px',
-    color: '#111827',
+    fontSize: '12.5px',
+    color: '#000000',
     fontWeight: 600,
     ...custom
   };

@@ -3622,13 +3622,39 @@ textarea:focus {
 
 
 
+[data-theme="dark"] .cpsc-spooling-table .header-title-row th {
+
+  background: #1F4E79 !important;
+
+  color: #FFFFFF !important;
+
+  border-bottom: 1px solid #0F2744 !important;
+
+}
+
+
+
+[data-theme="dark"] .cpsc-spooling-table .header-primary-row .header-project-banner,
+
 [data-theme="dark"] .cpsc-spooling-table .activity-main-header {
 
-  background: #0D2B48 !important;
+  background: #BDD7EE !important;
 
-  color: #38BDF8 !important;
+  color: #0F2744 !important;
 
-  border-bottom: 1px solid rgba(56, 189, 248, 0.3) !important;
+  border-bottom: 1px solid #1F4E79 !important;
+
+}
+
+
+
+[data-theme="dark"] .cpsc-spooling-table .header-prog-row th {
+
+  background: #1F4E79 !important;
+
+  color: #FFFFFF !important;
+
+  border-bottom: 1px solid #0F2744 !important;
 
 }
 
@@ -3636,11 +3662,11 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .header-subcols-row th {
 
-  background: #0A1E31 !important;
+  background: #DDEBF7 !important;
 
-  color: #94A3B8 !important;
+  color: #000000 !important;
 
-  border-bottom: 2px solid #0284C7 !important;
+  border-bottom: 2px solid #1F4E79 !important;
 
 }
 
@@ -3654,7 +3680,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-rev {
 
-  background: #0A1E31 !important;
+  background: #FFFFFF !important;
 
 }
 
@@ -3668,7 +3694,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-rev td {
 
-  color: #F1F5F9 !important;
+  color: #000000 !important;
 
 }
 
@@ -3676,9 +3702,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-project {
 
-  background: #071827 !important;
+  background: #FFFFFF !important;
 
-  color: #38BDF8 !important;
+  color: #000000 !important;
 
 }
 
@@ -3686,9 +3712,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-ug-badge {
 
-  background: rgba(16, 185, 129, 0.18) !important;
+  background: #FFFFFF !important;
 
-  color: #34D399 !important;
+  color: #000000 !important;
 
 }
 
@@ -3696,9 +3722,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-ag-badge {
 
-  background: rgba(14, 165, 233, 0.18) !important;
+  background: #FFFFFF !important;
 
-  color: #38BDF8 !important;
+  color: #000000 !important;
 
 }
 
@@ -3706,7 +3732,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-scope-id {
 
-  background: #0A1E31 !important;
+  background: #FFFFFF !important;
+
+  color: #000000 !important;
 
 }
 
@@ -3716,7 +3744,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-rev-label {
 
-  color: #E2E8F0 !important;
+  color: #000000 !important;
 
 }
 
@@ -3726,9 +3754,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-total {
 
-  background: rgba(16, 185, 129, 0.22) !important;
+  background: #E2EFDA !important;
 
-  color: #6EE7B7 !important;
+  color: #000000 !important;
 
 }
 
@@ -3738,7 +3766,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-total td {
 
-  color: #6EE7B7 !important;
+  color: #000000 !important;
+
+  background: #E2EFDA !important;
 
 }
 
@@ -3746,9 +3776,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-total-scope {
 
-  background: rgba(6, 182, 212, 0.22) !important;
+  background: #DDEBF7 !important;
 
-  color: #67E8F9 !important;
+  color: #000000 !important;
 
 }
 
@@ -3756,7 +3786,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-total-scope td {
 
-  color: #67E8F9 !important;
+  color: #000000 !important;
+
+  background: #DDEBF7 !important;
 
 }
 
@@ -3764,7 +3796,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-prog {
 
-  background: #FFC000 !important;
+  background: #FFFFCC !important;
 
   color: #000000 !important;
 
@@ -3776,7 +3808,7 @@ textarea:focus {
 
   color: #000000 !important;
 
-  background: #FFC000 !important;
+  background: #FFFFCC !important;
 
 }
 
@@ -3784,9 +3816,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-void {
 
-  background: rgba(56, 189, 248, 0.18) !important;
+  background: #DDEBF7 !important;
 
-  color: #7DD3FC !important;
+  color: #000000 !important;
 
 }
 
@@ -3794,7 +3826,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-void td {
 
-  color: #7DD3FC !important;
+  color: #000000 !important;
+
+  background: #DDEBF7 !important;
 
 }
 

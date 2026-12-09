@@ -43,13 +43,23 @@ async function captureAnalyticsGridSnapshot(gridElement, { columnCount = 5, targ
   const clone = gridElement.cloneNode(true);
   clone.style.display = 'grid';
   clone.style.gridTemplateColumns = `repeat(${columnCount}, minmax(0, 1fr))`;
+  clone.style.alignItems = 'stretch';
   clone.style.gap = '16px';
   clone.style.width = `${innerWidth}px`;
   clone.style.minWidth = `${innerWidth}px`;
-  clone.style.margin = '0';
+  clone.style.margin = '0 auto';
   clone.style.padding = '0';
   clone.style.overflow = 'visible';
   clone.style.boxSizing = 'border-box';
+
+  // Enforce uniform card height, margins, padding, and border radius across all grid cards
+  Array.from(clone.children).forEach((cardEl) => {
+    cardEl.style.height = '100%';
+    cardEl.style.margin = '0';
+    cardEl.style.padding = '18px 16px';
+    cardEl.style.borderRadius = '16px';
+    cardEl.style.boxSizing = 'border-box';
+  });
 
   // Disable transitions/animations and ensure visible overflow on cloned descendants
   clone.querySelectorAll('*').forEach((el) => {
@@ -536,54 +546,105 @@ export async function exportProjectScopePdf({
     doc.line(marginX, 19.5, pageWidth - marginX, 19.5);
   };
 
-  const appendChartSnapshotSection = async (sectionTitle, domElement, captureOpts) => {
-    if (!domElement) return;
-    const snap = await captureAnalyticsGridSnapshot(domElement, captureOpts);
-    if (!snap || !snap.width || !snap.height) return;
+  const activitySectionTitle = isInchDia
+    ? '3. Activity Analytics - InchDia Progress & Category Breakdown'
+    : '3. ISO Sheets Completed Analytics - Progress & Category Breakdown';
+  const balanceSectionTitle = isInchDia
+    ? '4. Balance Activity Analytics - Remaining InchDia Scope'
+    : '4. ISO Sheets Balance Analytics - Remaining ISO Sheets Scope';
 
-    const maxBottomY = pageHeight - 13;
-    const continuationTopY = 24;
-    const maxSingleSectionHeight = pageHeight - continuationTopY - 13 - 6;
+  // Capture Section 3 (5 cards) and Section 4 (4 cards) sequentially using matching card widths & spacing
+  const activitySnap = activityAnalyticsElement
+    ? await captureAnalyticsGridSnapshot(activityAnalyticsElement, {
+        columnCount: 5,
+        targetWidth: 1520
+      })
+    : null;
+  const balanceSnap = balanceAnalyticsElement
+    ? await captureAnalyticsGridSnapshot(balanceAnalyticsElement, {
+        columnCount: 4,
+        targetWidth: 1219
+      })
+    : null;
 
-    const scaleFactor = Math.min(contentWidth / snap.width, maxSingleSectionHeight / snap.height);
-    const drawW = snap.width * scaleFactor;
-    const drawH = snap.height * scaleFactor;
-    const sectionTotalNeeded = 6.5 + drawH;
+  const maxBottomY = pageHeight - 13;
+  const continuationTopY = 24;
+  const usablePageHeight = maxBottomY - continuationTopY;
+  const titleOffset = 3.5;
+  const sectionGap = 7;
 
-    if (currentY + sectionTotalNeeded > maxBottomY) {
+  const hasValidActivity = Boolean(activitySnap && activitySnap.width && activitySnap.height);
+  const hasValidBalance = Boolean(balanceSnap && balanceSnap.width && balanceSnap.height);
+
+  if (hasValidActivity && hasValidBalance) {
+    // Use one shared scale factor across both sections so card width, donuts, fonts, and spacing match identically,
+    // and keep Section 4 positioned directly below Section 3 on the same page.
+    const maxWidthScale = Math.min(contentWidth / activitySnap.width, contentWidth / balanceSnap.width);
+    const verticalOverhead = titleOffset + sectionGap + titleOffset;
+    const maxCombinedHeightScale = (usablePageHeight - verticalOverhead) / (activitySnap.height + balanceSnap.height);
+    const unifiedScale = Math.min(maxWidthScale, maxCombinedHeightScale);
+
+    const actW = activitySnap.width * unifiedScale;
+    const actH = activitySnap.height * unifiedScale;
+    const balW = balanceSnap.width * unifiedScale;
+    const balH = balanceSnap.height * unifiedScale;
+    const totalCombinedHeight = verticalOverhead + actH + balH;
+
+    if (currentY + totalCombinedHeight > maxBottomY) {
       doc.addPage();
       drawContinuationHeader();
       currentY = continuationTopY;
     }
 
+    // 6. SECTION C: ACTIVITY ANALYTICS CHARTS (5 CARDS)
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(sectionTitle, marginX, currentY);
-    currentY += 3;
+    doc.text(activitySectionTitle, marginX, currentY);
+    currentY += titleOffset;
 
-    const drawX = marginX + (contentWidth - drawW) / 2;
-    doc.addImage(snap.dataUri, 'PNG', drawX, currentY, drawW, drawH, undefined, 'FAST');
-    currentY += drawH + 7;
-  };
+    const actX = marginX + (contentWidth - actW) / 2;
+    doc.addImage(activitySnap.dataUri, 'PNG', actX, currentY, actW, actH, undefined, 'FAST');
+    currentY += actH + sectionGap;
 
-  // 6. SECTION C: ACTIVITY ANALYTICS CHARTS (5 CARDS)
-  const activitySectionTitle = isInchDia
-    ? '3. Activity Analytics - InchDia Progress & Category Breakdown'
-    : '3. ISO Sheets Completed Analytics - Progress & Category Breakdown';
-  await appendChartSnapshotSection(activitySectionTitle, activityAnalyticsElement, {
-    columnCount: 5,
-    targetWidth: 1520
-  });
+    // 7. SECTION D: BALANCE ACTIVITY ANALYTICS CHARTS (4 CARDS) - DIRECTLY BELOW SECTION C
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(balanceSectionTitle, marginX, currentY);
+    currentY += titleOffset;
 
-  // 7. SECTION D: BALANCE ACTIVITY ANALYTICS CHARTS (4 CARDS)
-  const balanceSectionTitle = isInchDia
-    ? '4. Balance Activity Analytics - Remaining InchDia Scope'
-    : '4. ISO Sheets Balance Analytics - Remaining ISO Sheets Scope';
-  await appendChartSnapshotSection(balanceSectionTitle, balanceAnalyticsElement, {
-    columnCount: 4,
-    targetWidth: 1260
-  });
+    const balX = marginX + (contentWidth - balW) / 2;
+    doc.addImage(balanceSnap.dataUri, 'PNG', balX, currentY, balW, balH, undefined, 'FAST');
+    currentY += balH + 7;
+  } else {
+    const drawSingleSnapSection = (title, snap) => {
+      if (!snap || !snap.width || !snap.height) return;
+      const maxSingleSectionHeight = usablePageHeight - 6;
+      const scaleFactor = Math.min(contentWidth / snap.width, maxSingleSectionHeight / snap.height);
+      const drawW = snap.width * scaleFactor;
+      const drawH = snap.height * scaleFactor;
+
+      if (currentY + 6.5 + drawH > maxBottomY) {
+        doc.addPage();
+        drawContinuationHeader();
+        currentY = continuationTopY;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(title, marginX, currentY);
+      currentY += titleOffset;
+
+      const drawX = marginX + (contentWidth - drawW) / 2;
+      doc.addImage(snap.dataUri, 'PNG', drawX, currentY, drawW, drawH, undefined, 'FAST');
+      currentY += drawH + 7;
+    };
+
+    if (hasValidActivity) drawSingleSnapSection(activitySectionTitle, activitySnap);
+    if (hasValidBalance) drawSingleSnapSection(balanceSectionTitle, balanceSnap);
+  }
 
   // 8. FOOTER ACROSS ALL PAGES
   const totalPages = doc.getNumberOfPages();

@@ -430,12 +430,12 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
 
   // 6.1. Explicitly enforce all DPR THEAD header rows and cells for email/export clarity
   const theadRows = clonedTable.querySelectorAll('thead tr');
-  const navyHeaderBg = isDark ? '#0B1E36' : '#0F2744';
-  const cyanHeaderBg = isDark ? '#0C3852' : '#D9F2F7';
-  const cyanHeaderText = isDark ? '#E0F2FE' : '#0A2540';
-  const progBandBg = isDark ? '#0E294A' : '#173E6D';
-  const subHeaderBg = isDark ? '#152C48' : '#E2F1F8';
-  const subHeaderText = isDark ? '#E2E8F0' : '#0A2540';
+  const navyHeaderBg = '#1F4E79';
+  const cyanHeaderBg = '#BDD7EE';
+  const cyanHeaderText = '#0F2744';
+  const progBandBg = '#1F4E79';
+  const subHeaderBg = '#DDEBF7';
+  const subHeaderText = '#000000';
 
   theadRows.forEach((tr, rowIdx) => {
     tr.style.background = 'transparent';
@@ -449,32 +449,30 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
       cell.style.visibility = 'visible';
 
       if (rowIdx === 0) {
-        // ROW 1:
-        if (cell.hasAttribute('rowspan')) {
-          // Left Identification Columns (Project, AG / UG, Overall Scope ID, Fresh / Revision) and Right (Remarks)
-          cell.style.backgroundColor = navyHeaderBg;
-          cell.style.background = navyHeaderBg;
-          cell.style.color = '#FFFFFF';
-          cell.style.fontWeight = '800';
-          cell.style.fontSize = '13px';
-          cell.style.verticalAlign = 'middle';
-          cell.style.textAlign = 'center';
-          cell.style.position = 'relative';
-          cell.style.zIndex = '35';
-        } else {
-          // 6 Activity Major Headers (ENGG RELEASED, FIELD MARKUP, SPOOLING, CHECKING, eALPS, RELEASE TO SITE)
-          cell.style.backgroundColor = cyanHeaderBg;
-          cell.style.background = cyanHeaderBg;
-          cell.style.color = cyanHeaderText;
-          cell.style.fontWeight = '800';
-          cell.style.fontSize = '12.5px';
-          cell.style.verticalAlign = 'middle';
-          cell.style.textAlign = 'center';
-          cell.style.position = 'relative';
-          cell.style.zIndex = '30';
-        }
+        // ROW 1: FULL-WIDTH DARK NAVY TITLE ROW
+        cell.style.backgroundColor = navyHeaderBg;
+        cell.style.background = navyHeaderBg;
+        cell.style.color = '#FFFFFF';
+        cell.style.fontWeight = '800';
+        cell.style.fontSize = '13.5px';
+        cell.style.textDecoration = 'underline';
+        cell.style.verticalAlign = 'middle';
+        cell.style.textAlign = 'center';
+        cell.style.position = 'relative';
+        cell.style.zIndex = '35';
       } else if (rowIdx === 1) {
-        // ROW 2: % w.r.t Scope
+        // ROW 2: PROJECT BANNER + 6 ACTIVITY HEADERS + REPORT DATE (Light Blue)
+        cell.style.backgroundColor = cyanHeaderBg;
+        cell.style.background = cyanHeaderBg;
+        cell.style.color = cyanHeaderText;
+        cell.style.fontWeight = '800';
+        cell.style.fontSize = '12px';
+        cell.style.verticalAlign = 'middle';
+        cell.style.textAlign = 'center';
+        cell.style.position = 'relative';
+        cell.style.zIndex = '30';
+      } else if (rowIdx === 2) {
+        // ROW 3: % w.r.t Scope + Stage Percentages (Dark Navy)
         cell.style.backgroundColor = progBandBg;
         cell.style.background = progBandBg;
         cell.style.color = '#FFFFFF';
@@ -482,13 +480,13 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
         cell.style.fontSize = '12px';
         cell.style.verticalAlign = 'middle';
         cell.style.textAlign = 'center';
-      } else if (rowIdx === 2) {
-        // ROW 3: Sub-columns (No. of ISO Sheet | InchDia)
+      } else if (rowIdx === 3) {
+        // ROW 4: Sub-columns (Project, AG / UG, Overall Scope ID, Fresh / Revision, No. of ISO Sheet, InchDia, Remarks)
         cell.style.backgroundColor = subHeaderBg;
         cell.style.background = subHeaderBg;
         cell.style.color = subHeaderText;
-        cell.style.fontWeight = '700';
-        cell.style.fontSize = '11.5px';
+        cell.style.fontWeight = '800';
+        cell.style.fontSize = '11px';
         cell.style.verticalAlign = 'middle';
         cell.style.textAlign = 'center';
       }
@@ -498,11 +496,11 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
         child.style.overflow = 'visible';
         child.style.visibility = 'visible';
         child.style.opacity = '1';
-        if (rowIdx === 0 && cell.hasAttribute('rowspan')) {
+        if (rowIdx === 0 || rowIdx === 2) {
           child.style.color = '#FFFFFF';
-        } else if (rowIdx === 0 && !cell.hasAttribute('rowspan')) {
+        } else if (rowIdx === 1) {
           child.style.color = cyanHeaderText;
-        } else if (rowIdx === 2) {
+        } else if (rowIdx === 3) {
           child.style.color = subHeaderText;
         }
       });
