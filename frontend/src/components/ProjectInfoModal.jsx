@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { formatISTDateTime } from '../utils/dateTime.js';
 import ModalBackdrop from './ModalBackdrop.jsx';
+import { formatPercentage } from '../utils/formatters.js';
 
 export default function ProjectInfoModal({
   isOpen,
@@ -149,7 +150,7 @@ export default function ProjectInfoModal({
   if (rawProgress !== null && rawProgress !== undefined && rawProgress !== '' && !isNaN(Number(rawProgress))) {
     overallProgress = Math.min(100.0, Math.max(0.0, Number(rawProgress)));
   }
-  const displayProgressStr = overallProgress !== null ? `${overallProgress.toFixed(1)}%` : '-';
+  const displayProgressStr = overallProgress !== null ? formatPercentage(overallProgress, { decimals: 1 }) : '-';
   const progressPct = overallProgress !== null ? overallProgress : 0;
 
   // 6. Source Type

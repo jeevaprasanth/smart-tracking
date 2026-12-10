@@ -5,6 +5,7 @@
 
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
+import { normalizePercentageString } from './formatters.js';
 
 /**
  * Capture an HTML DOM element to a high-resolution PNG Data URL and raw Base64.
@@ -38,9 +39,14 @@ export async function captureElementToPng(element, options = {}) {
   const rect = element.getBoundingClientRect();
   const fullWidth = options.width || Math.max(element.scrollWidth || 0, element.offsetWidth || 0, Math.ceil(rect.width), 1200);
   const fullHeight = options.height || Math.max(element.scrollHeight || 0, element.offsetHeight || 0, Math.ceil(rect.height));
+  const maxElementDim = Math.max(fullWidth, fullHeight, 1);
+  const resolvedScale =
+    typeof options === 'number'
+      ? options
+      : (options.scale || (maxElementDim * 4 <= 14000 ? 4 : Math.max(2.5, Math.floor((14000 / maxElementDim) * 10) / 10)));
 
   const canvas = await html2canvas(element, {
-    scale,
+    scale: resolvedScale,
     useCORS: true,
     allowTaint: false,
     backgroundColor: bg,
@@ -131,16 +137,20 @@ export async function exportElementToExecutivePdf({
     throw new Error('Target DOM element is required for PDF export.');
   }
 
+  const rect = element.getBoundingClientRect();
+  const maxElDim = Math.max(element.scrollWidth || 0, element.offsetWidth || 0, Math.ceil(rect.width), element.scrollHeight || 0, Math.ceil(rect.height), 1);
+  const highResScale = maxElDim * 4 <= 14000 ? 4 : Math.max(2.5, Math.floor((14000 / maxElDim) * 10) / 10);
+
   // 1. Capture element to high-res canvas
   const canvas = await html2canvas(element, {
-    scale: 2,
+    scale: highResScale,
     useCORS: true,
     allowTaint: true,
     backgroundColor: '#0B192C',
     logging: false
   });
 
-  const imgData = canvas.toDataURL('image/png');
+  const imgData = canvas.toDataURL('image/png', 1.0);
   const imgWidth = canvas.width;
   const imgHeight = canvas.height;
 
@@ -224,7 +234,7 @@ export async function exportElementToExecutivePdf({
   }
 
   const renderX = marginX + (contentWidth - renderWidth) / 2;
-  doc.addImage(imgData, 'PNG', renderX, currentY, renderWidth, renderHeight);
+  doc.addImage(imgData, 'PNG', renderX, currentY, renderWidth, renderHeight, undefined, 'FAST');
 
   // 6. Footer Block
   const footerY = pageHeight - 6;
@@ -326,7 +336,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
   clonedTable.style.padding = '0';
   clonedTable.style.background = themeBg;
   clonedTable.style.color = textColor;
-  clonedTable.style.fontFamily = "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  clonedTable.style.fontFamily = "Calibri, Carlito, 'Segoe UI', Arial, sans-serif";
 
   // 4. Inject explicit <colgroup> with exact column widths for all 17 columns
   const existingColgroups = clonedTable.querySelectorAll('colgroup');
@@ -430,12 +440,12 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
 
   // 6.1. Explicitly enforce all DPR THEAD header rows and cells for email/export clarity
   const theadRows = clonedTable.querySelectorAll('thead tr');
-  const navyHeaderBg = '#1F4E79';
-  const cyanHeaderBg = '#BDD7EE';
-  const cyanHeaderText = '#0F2744';
-  const progBandBg = '#1F4E79';
-  const subHeaderBg = '#DDEBF7';
-  const subHeaderText = '#000000';
+  const navyHeaderBg = isDark ? '#071B30' : '#1F4E79';
+  const cyanHeaderBg = isDark ? '#12304D' : '#BDD7EE';
+  const cyanHeaderText = isDark ? '#BAE6FD' : '#0F2744';
+  const progBandBg = isDark ? '#071B30' : '#1F4E79';
+  const subHeaderBg = isDark ? '#0E243C' : '#DDEBF7';
+  const subHeaderText = isDark ? '#E2E8F0' : '#000000';
 
   theadRows.forEach((tr, rowIdx) => {
     tr.style.background = 'transparent';
@@ -453,7 +463,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
         cell.style.backgroundColor = navyHeaderBg;
         cell.style.background = navyHeaderBg;
         cell.style.color = '#FFFFFF';
-        cell.style.fontWeight = '800';
+        cell.style.fontWeight = '700';
         cell.style.fontSize = '13.5px';
         cell.style.textDecoration = 'underline';
         cell.style.verticalAlign = 'middle';
@@ -465,7 +475,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
         cell.style.backgroundColor = cyanHeaderBg;
         cell.style.background = cyanHeaderBg;
         cell.style.color = cyanHeaderText;
-        cell.style.fontWeight = '800';
+        cell.style.fontWeight = '700';
         cell.style.fontSize = '12px';
         cell.style.verticalAlign = 'middle';
         cell.style.textAlign = 'center';
@@ -476,7 +486,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
         cell.style.backgroundColor = progBandBg;
         cell.style.background = progBandBg;
         cell.style.color = '#FFFFFF';
-        cell.style.fontWeight = '800';
+        cell.style.fontWeight = cell.classList.contains('header-prog-label') ? '700' : '400';
         cell.style.fontSize = '12px';
         cell.style.verticalAlign = 'middle';
         cell.style.textAlign = 'center';
@@ -485,7 +495,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
         cell.style.backgroundColor = subHeaderBg;
         cell.style.background = subHeaderBg;
         cell.style.color = subHeaderText;
-        cell.style.fontWeight = '800';
+        cell.style.fontWeight = '700';
         cell.style.fontSize = '11px';
         cell.style.verticalAlign = 'middle';
         cell.style.textAlign = 'center';
@@ -540,7 +550,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
     bannerEl.style.display = 'flex';
     bannerEl.style.alignItems = 'center';
     bannerEl.style.justifyContent = 'space-between';
-    bannerEl.style.fontFamily = "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    bannerEl.style.fontFamily = "Calibri, Carlito, 'Segoe UI', Arial, sans-serif";
 
     const titleText = `SPOOLING PROGRESS - ${(info.projectName || 'PROJECT').toUpperCase()}`;
     const dateText = info.dateLabel || '';
@@ -561,6 +571,17 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
     exportHost.appendChild(bannerEl);
   }
 
+  // Normalize any trailing ".0" percentage text inside cloned table before snapshot (e.g., 100.0% -> 100%)
+  clonedTable.querySelectorAll('th, td, span, div').forEach((node) => {
+    if (node.childNodes && node.childNodes.length === 1 && node.firstChild.nodeType === 3) {
+      const txt = node.firstChild.nodeValue || '';
+      if (txt.includes('%')) {
+        node.firstChild.nodeValue = normalizePercentageString(txt);
+      }
+    }
+  });
+  clonedTable.style.webkitFontSmoothing = 'antialiased';
+
   // Mount offscreen host to DOM & wait for fonts
   exportHost.appendChild(clonedTable);
   document.body.appendChild(exportHost);
@@ -575,10 +596,12 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
 
     const captureTarget = options.bannerInfo ? exportHost : clonedTable;
     const finalHeight = Math.ceil(captureTarget.offsetHeight || captureTarget.scrollHeight || 700);
+    const maxDprDim = Math.max(tableWidth, finalHeight, 1);
+    const highResDprScale = options.scale || (maxDprDim * 4 <= 14000 ? 4 : Math.max(2.5, Math.floor((14000 / maxDprDim) * 10) / 10));
 
-    // 9. Capture using html2canvas with scale 2 (Requirement 8)
+    // 9. Capture using html2canvas at high-DPI resolution (up to 4x)
     const canvas = await html2canvas(captureTarget, {
-      scale: 2,
+      scale: highResDprScale,
       useCORS: true,
       allowTaint: false,
       backgroundColor: themeBg,
@@ -593,7 +616,7 @@ export async function captureDprTableToPng(sourceTable, options = {}) {
       y: 0
     });
 
-    const dataUri = canvas.toDataURL('image/png');
+    const dataUri = canvas.toDataURL('image/png', 1.0);
     const base64 = dataUri.split(',')[1] || '';
 
     return {
@@ -914,7 +937,7 @@ export async function generateDprPDF({
   }
 
   const renderX = marginX + (contentWidth - renderWidth) / 2;
-  doc.addImage(imgData, 'PNG', renderX, currentY, renderWidth, renderHeight);
+  doc.addImage(imgData, 'PNG', renderX, currentY, renderWidth, renderHeight, undefined, 'FAST');
 
   // 12. Bottom Footer
   const footerY = pageHeight - 5;

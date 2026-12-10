@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import EditScopeModal from './EditScopeModal.jsx';
 import { formatIndianNumber, parseIndianNumber } from './CpscDashboardTable.jsx';
+import { formatPercentage } from '../utils/formatters.js';
 
 export { formatIndianNumber, parseIndianNumber };
 
@@ -607,7 +608,7 @@ export default function ProjectProgressOverview({
                     letterSpacing: '0.2px'
                   }}
                 >
-                  {data.progressPct !== null ? `${data.progressPct.toFixed(1)}%` : 'N/A'}
+                  {data.progressPct !== null ? formatPercentage(data.progressPct, { decimals: 1 }) : 'N/A'}
                 </div>
               </div>
 
@@ -798,7 +799,7 @@ export default function ProjectProgressOverview({
                 >
                   <span>
                     {data.progressPct !== null
-                      ? `${data.progressPct.toFixed(1)}% of scope`
+                      ? `${formatPercentage(data.progressPct, { decimals: 1 })} of scope`
                       : 'Scope not defined (Progress N/A)'}
                   </span>
                   <span>

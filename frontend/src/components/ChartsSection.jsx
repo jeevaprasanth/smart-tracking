@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { FileSpreadsheet, Tag, Zap, CheckCircle2, CheckSquare, PieChart as PieIcon } from 'lucide-react';
 import { formatWholeNumber } from './KpiCards.jsx';
+import { formatPercentage } from '../utils/formatters.js';
 
 /**
  * Custom Interactive Tooltip for Clean Donut Progress Chart
@@ -38,7 +39,7 @@ function DonutTooltip({ active, payload, activityName, color, completedInchDia, 
           <div style={{ display: 'flex', justifyContent: 'space-between', margin: '3px 0' }}>
             <span style={{ color: 'var(--text-tooltip-muted, #64748b)' }}>Remaining %:</span>
             <strong style={{ fontFamily: 'var(--font-mono)' }}>
-              {Math.max(0, 25.0 - progressOutOf25).toFixed(1)}% / 25%
+              {formatPercentage(Math.max(0, 25.0 - progressOutOf25), { decimals: 1 })} / 25%
             </strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', margin: '3px 0' }}>
@@ -76,7 +77,7 @@ function DonutTooltip({ active, payload, activityName, color, completedInchDia, 
         <div style={{ display: 'flex', justifyContent: 'space-between', margin: '3px 0' }}>
           <span style={{ color: 'var(--text-muted, #64748b)' }}>Activity Progress:</span>
           <strong style={{ fontFamily: 'var(--font-mono)', color: color }}>
-            {progressOutOf25 !== null ? `${Number(progressOutOf25).toFixed(1)}% / 100%` : '-'}
+            {progressOutOf25 !== null ? `${formatPercentage(progressOutOf25, { decimals: 1 })} / 100%` : '-'}
           </strong>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', margin: '3px 0' }}>
@@ -129,7 +130,7 @@ function DonutProgressCard({
 
   const isNA = percentage === null || percentage === undefined;
   const rawPct = isNA ? null : Math.min(Number(percentage), 100.0);
-  const displayPct = isNA ? 'N/A' : `${rawPct.toFixed(1)}% / 100%`;
+  const displayPct = isNA ? 'N/A' : `${formatPercentage(rawPct, { decimals: 1 })} / 100%`;
   
   // Visual fill is relative to full scope target (completed / totalScope * 100)
   const chartVal = !isNA && scopeInchDia > 0
@@ -280,7 +281,7 @@ function DonutProgressCard({
             letterSpacing: '-0.5px',
             lineHeight: 1
           }}>
-            {isNA ? '-' : `${rawPct.toFixed(1)}%`}
+            {isNA ? '-' : formatPercentage(rawPct, { decimals: 1 })}
           </div>
           <span style={{
             fontSize: '10px',
@@ -516,7 +517,7 @@ export default function ChartsSection({ charts, activities, summary, progressCha
           scopeInchDia={relScopeInch}
           isoSheets={relIsoSheets}
           color="#F59E0B"
-          statusLabel={relPct !== null ? `${relPct.toFixed(1)}% / 25%` : '-'}
+          statusLabel={relPct !== null ? `${formatPercentage(relPct, { decimals: 1 })} / 25%` : '-'}
         />
 
         {/* 2. Field Markup Received (FMR) - Blue */}
@@ -529,7 +530,7 @@ export default function ChartsSection({ charts, activities, summary, progressCha
           scopeInchDia={fmrScopeInch}
           isoSheets={fmrIsoSheets}
           color="#2563EB"
-          statusLabel={fmrPct !== null ? `${fmrPct.toFixed(1)}% / 25%` : '-'}
+          statusLabel={fmrPct !== null ? `${formatPercentage(fmrPct, { decimals: 1 })} / 25%` : '-'}
         />
 
         {/* 3. Spoolgen Status - Purple */}
@@ -542,7 +543,7 @@ export default function ChartsSection({ charts, activities, summary, progressCha
           scopeInchDia={spoolgenScopeInch}
           isoSheets={spoolgenIsoSheets}
           color="#8B5CF6"
-          statusLabel={spoolgenPct !== null ? `${spoolgenPct.toFixed(1)}% / 25%` : '-'}
+          statusLabel={spoolgenPct !== null ? `${formatPercentage(spoolgenPct, { decimals: 1 })} / 25%` : '-'}
         />
 
         {/* 4. Checking Status - Amber */}
@@ -555,7 +556,7 @@ export default function ChartsSection({ charts, activities, summary, progressCha
           scopeInchDia={checkingScopeInch}
           isoSheets={checkingIsoSheets}
           color="#D97706"
-          statusLabel={checkingPct !== null ? `${checkingPct.toFixed(1)}% / 25%` : '-'}
+          statusLabel={checkingPct !== null ? `${formatPercentage(checkingPct, { decimals: 1 })} / 25%` : '-'}
         />
 
         {/* 5. EALPS Status - Green */}
@@ -568,7 +569,7 @@ export default function ChartsSection({ charts, activities, summary, progressCha
           scopeInchDia={ealpsScopeInch}
           isoSheets={ealpsIsoSheets}
           color="#10B981"
-          statusLabel={ealpsPct !== null ? `${ealpsPct.toFixed(1)}% / 25%` : '-'}
+          statusLabel={ealpsPct !== null ? `${formatPercentage(ealpsPct, { decimals: 1 })} / 25%` : '-'}
         />
       </div>
     </div>

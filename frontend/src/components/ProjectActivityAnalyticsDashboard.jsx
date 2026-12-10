@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { formatIndianNumber } from './CpscDashboardTable.jsx';
 import { exportProjectScopePdf } from '../utils/projectScopePdfExport.js';
+import { formatPercentage } from '../utils/formatters.js';
 
 // SVG Donut Component for Completed Progress % vs Remaining %
 function ActivityDonutChart({
@@ -226,7 +227,7 @@ function ActivityDonutChart({
                 letterSpacing: '-0.5px'
               }}
             >
-              {centerText !== null ? centerText : (clampedProgress > 0 ? `${clampedProgress.toFixed(1)}%` : '0.0%')}
+              {centerText !== null ? centerText : (clampedProgress > 0 ? formatPercentage(clampedProgress, { decimals: 1 }) : '0%')}
             </span>
             <span
               style={{
@@ -341,7 +342,7 @@ function ActivityDonutCard({
             ? (isProjectCompleted
                 ? (hasHoldData ? 'HOLD DATA PRESENT' : 'NO HOLD')
                 : (hasHoldData ? 'HOLD' : 'NO HOLD'))
-            : (isScopeAvailable && progressPct !== '-' ? `${Number(progressPct).toFixed(1)}%` : 'No Scope')}
+            : (isScopeAvailable && progressPct !== '-' ? formatPercentage(progressPct, { decimals: 1 }) : 'No Scope')}
         </span>
       </div>
 
@@ -357,7 +358,7 @@ function ActivityDonutCard({
           isProjectCompleted={isProjectCompleted}
           hasHoldData={hasHoldData}
           sublabel="Progress"
-          centerText={isHold ? null : (isScopeAvailable && progressPct !== '-' ? `${Number(progressPct).toFixed(1)}%` : 'No Scope')}
+          centerText={isHold ? null : (isScopeAvailable && progressPct !== '-' ? formatPercentage(progressPct, { decimals: 1 }) : 'No Scope')}
         />
       </div>
 
@@ -674,7 +675,7 @@ function BalanceDonutCard({
           }}
         >
           {isAvailable && isScopeAvailable && effectiveBalancePct !== null
-            ? `${effectiveBalancePct.toFixed(1)}%`
+            ? formatPercentage(effectiveBalancePct, { decimals: 1 })
             : 'No Scope'}
         </span>
       </div>
@@ -688,7 +689,7 @@ function BalanceDonutCard({
           size={145}
           strokeWidth={13}
           sublabel="REMAINING"
-          centerText={isAvailable && isScopeAvailable && effectiveBalancePct !== null ? `${effectiveBalancePct.toFixed(1)}%` : 'No Scope'}
+          centerText={isAvailable && isScopeAvailable && effectiveBalancePct !== null ? formatPercentage(effectiveBalancePct, { decimals: 1 }) : 'No Scope'}
         />
       </div>
 
@@ -1161,15 +1162,15 @@ export default function ProjectActivityAnalyticsDashboard({
       );
 
       if (completedPctRounded >= 100 || (totalScopeNumVal > 0 && completedTotalInch !== null && completedNumVal >= totalScopeNumVal)) {
-        progressPct = '100.0';
+        progressPct = '100';
         balanceInch = 0;
         agBalanceInch = 0;
         ugBalanceInch = 0;
-        balancePct = '0.0';
+        balancePct = '0';
       } else {
-        progressPct = completedPctRounded.toFixed(1);
+        progressPct = formatPercentage(completedPctRounded, { decimals: 1, includeSymbol: false });
         balanceInch = Math.max(totalScopeNumVal - completedNumVal, 0);
-        balancePct = Math.max(0, 100 - completedPctRounded).toFixed(1);
+        balancePct = formatPercentage(Math.max(0, 100 - completedPctRounded), { decimals: 1, includeSymbol: false });
         if (displayAgScope !== null && completedAgInch !== null) {
           agBalanceInch = (Number(displayAgScope) > 0 && Number(completedAgInch) >= Number(displayAgScope))
             ? 0
@@ -1209,15 +1210,15 @@ export default function ProjectActivityAnalyticsDashboard({
       );
 
       if (completedIsoPctRounded >= 100 || (totalIsoNumVal > 0 && completedTotalIso !== null && completedIsoNumVal >= totalIsoNumVal)) {
-        isoProgressPct = '100.0';
+        isoProgressPct = '100';
         balanceIso = 0;
         agBalanceIso = 0;
         ugBalanceIso = 0;
-        isoBalancePct = '0.0';
+        isoBalancePct = '0';
       } else {
-        isoProgressPct = completedIsoPctRounded.toFixed(1);
+        isoProgressPct = formatPercentage(completedIsoPctRounded, { decimals: 1, includeSymbol: false });
         balanceIso = Math.max(totalIsoNumVal - completedIsoNumVal, 0);
-        isoBalancePct = Math.max(0, 100 - completedIsoPctRounded).toFixed(1);
+        isoBalancePct = formatPercentage(Math.max(0, 100 - completedIsoPctRounded), { decimals: 1, includeSymbol: false });
         if (resolvedAgIsoScope !== null && completedAgIso !== null) {
           agBalanceIso = (Number(resolvedAgIsoScope) > 0 && Number(completedAgIso) >= Number(resolvedAgIsoScope))
             ? 0
@@ -1387,10 +1388,7 @@ export default function ProjectActivityAnalyticsDashboard({
     }
     const rawPct = (completedVal / scopeVal) * 100.0;
     const cappedPct = Math.min(rawPct, 100.0);
-    const formatted = cappedPct.toFixed(1);
-    if (formatted === '100.0') return '100';
-    if (formatted === '0.0') return '0';
-    return formatted;
+    return formatPercentage(cappedPct, { decimals: 1, includeSymbol: false });
   };
 
   const spoolAgProgressPct = calcSpoolProgress(activeAgCompleted, displayAgScope);

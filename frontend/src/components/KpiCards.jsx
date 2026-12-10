@@ -51,9 +51,12 @@ export function AnimatedNumber({ value, duration = 650, decimals = 0, suffix = '
     return <span>0{suffix}</span>;
   }
 
-  const formatted = decimals > 0
+  const rawFormatted = decimals > 0
     ? displayValue.toFixed(decimals)
     : Math.round(displayValue).toLocaleString('en-IN');
+  const formatted = decimals > 0 && Number(rawFormatted) % 1 === 0
+    ? String(Number(rawFormatted))
+    : rawFormatted;
 
   return <span>{formatted}{suffix}</span>;
 }
@@ -307,7 +310,7 @@ export default function KpiCards({
           </div>
           <div>
             <div style={{ fontSize: '24px', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.5px' }}>
-              {overallAvgPct !== null ? <AnimatedNumber value={overallAvgPct} decimals={1} suffix="%" /> : (totalScopeNum ? '0.0%' : 'N/A')}
+              {overallAvgPct !== null ? <AnimatedNumber value={overallAvgPct} decimals={1} suffix="%" /> : (totalScopeNum ? '0%' : 'N/A')}
             </div>
             <span style={{ fontSize: '11px', opacity: 0.85, marginTop: '3px', display: 'block' }}>
               w.r.t Target Scope

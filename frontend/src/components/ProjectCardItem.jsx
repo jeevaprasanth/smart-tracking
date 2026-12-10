@@ -3,6 +3,7 @@ import {
   RefreshCw, Trash2, Layers, CheckCircle2, AlertTriangle, AlertCircle,
   Loader2, ArrowRight, Users, Calendar, Clock, Info
 } from 'lucide-react';
+import { formatPercentage } from '../utils/formatters.js';
 
 export default function ProjectCardItem({
   dashboard,
@@ -124,7 +125,7 @@ export default function ProjectCardItem({
     overallProgress = Math.min(100.0, Math.max(0.0, Number(rawProgress)));
   }
 
-  const displayProgressStr = overallProgress !== null ? `${overallProgress.toFixed(1)}%` : '-';
+  const displayProgressStr = overallProgress !== null ? formatPercentage(overallProgress, { decimals: 1 }) : '-';
   const progressPct = overallProgress !== null ? overallProgress : 0;
 
   // Stable 5-Color Theme based on Dashboard ID:

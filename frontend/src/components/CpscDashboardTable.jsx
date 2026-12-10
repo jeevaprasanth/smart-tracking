@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Edit2, Table2, Calendar } from 'lucide-react';
 import { getCurrentFormattedDate } from '../utils/dateTime.js';
 import EditScopeModal from './EditScopeModal.jsx';
+import { formatPercentage } from '../utils/formatters.js';
 
 
 export function formatIndianNumber(val, options = {}) {
@@ -178,7 +179,7 @@ export default function CpscDashboardTable({
     if (!displayTotalScope || Number(displayTotalScope) <= 0) return '-';
     const rawPct = (Number(actInchDia || 0) / Number(displayTotalScope)) * 100.0;
     const finalPct = Math.min(rawPct, 100.0);
-    return `${finalPct.toFixed(1)}%`;
+    return formatPercentage(finalPct, { decimals: 1 });
   };
 
   // Base Project Scope ISO Sheets = Received Engg LOTs (REL) Total Scope ISO Sheets
@@ -192,7 +193,7 @@ export default function CpscDashboardTable({
     if (!relBaseIso || relBaseIso <= 0) return '-';
     const rawPct = (Number(actIso || 0) / relBaseIso) * 100.0;
     const finalPct = Math.min(rawPct, 100.0);
-    return `${finalPct.toFixed(1)}%`;
+    return formatPercentage(finalPct, { decimals: 1 });
   };
 
   const relUgBaseIso = (relData.ug.fresh?.iso_count || 0) + (relData.ug.revision?.iso_count || 0);
@@ -200,13 +201,13 @@ export default function CpscDashboardTable({
     if (!isAvailable || actIso === null || actIso === undefined) return '-';
     const backendVal = actRaw?.ug_iso_weighted_progress ?? actUg?.ug_iso_weighted_progress ?? actUg?.iso_weighted_progress_pct;
     if (backendVal !== null && backendVal !== undefined) {
-      return `${Number(backendVal).toFixed(1)}%`;
+      return formatPercentage(Number(backendVal), { decimals: 1 });
     }
     if (!relUgBaseIso || relUgBaseIso <= 0) return '-';
     const rawPct = (Number(actIso || 0) / relUgBaseIso) * 100.0;
     const actualPct = Math.min(rawPct, 100.0);
     const weightedPct = Math.min(actualPct * 0.5, 50.0);
-    return `${weightedPct.toFixed(1)}%`;
+    return formatPercentage(weightedPct, { decimals: 1 });
   };
 
   const relAgBaseIso = (relData.ag.fresh?.iso_count || 0) + (relData.ag.revision?.iso_count || 0);
@@ -214,39 +215,39 @@ export default function CpscDashboardTable({
     if (!isAvailable || actIso === null || actIso === undefined) return '-';
     const backendVal = actRaw?.ag_iso_weighted_progress ?? actAg?.ag_iso_weighted_progress ?? actAg?.iso_weighted_progress_pct;
     if (backendVal !== null && backendVal !== undefined) {
-      return `${Number(backendVal).toFixed(1)}%`;
+      return formatPercentage(Number(backendVal), { decimals: 1 });
     }
     if (!relAgBaseIso || relAgBaseIso <= 0) return '-';
     const rawPct = (Number(actIso || 0) / relAgBaseIso) * 100.0;
     const actualPct = Math.min(rawPct, 100.0);
     const weightedPct = Math.min(actualPct * 0.5, 50.0);
-    return `${weightedPct.toFixed(1)}%`;
+    return formatPercentage(weightedPct, { decimals: 1 });
   };
 
   const calcUgInchProgressPct = (actInchDia, isAvailable = true, actRaw = null, actUg = null) => {
     if (!isAvailable || actInchDia === null || actInchDia === undefined) return '-';
     const backendVal = actRaw?.ug_inchdia_weighted_progress ?? actUg?.ug_inchdia_weighted_progress ?? actUg?.weighted_progress_pct;
     if (backendVal !== null && backendVal !== undefined) {
-      return `${Number(backendVal).toFixed(1)}%`;
+      return formatPercentage(Number(backendVal), { decimals: 1 });
     }
     if (!displayUgScope || Number(displayUgScope) <= 0) return '-';
     const rawPct = (Number(actInchDia || 0) / Number(displayUgScope)) * 100.0;
     const actualPct = Math.min(rawPct, 100.0);
     const weightedPct = Math.min(actualPct * 0.5, 50.0);
-    return `${weightedPct.toFixed(1)}%`;
+    return formatPercentage(weightedPct, { decimals: 1 });
   };
 
   const calcAgInchProgressPct = (actInchDia, isAvailable = true, actRaw = null, actAg = null) => {
     if (!isAvailable || actInchDia === null || actInchDia === undefined) return '-';
     const backendVal = actRaw?.ag_inchdia_weighted_progress ?? actAg?.ag_inchdia_weighted_progress ?? actAg?.weighted_progress_pct;
     if (backendVal !== null && backendVal !== undefined) {
-      return `${Number(backendVal).toFixed(1)}%`;
+      return formatPercentage(Number(backendVal), { decimals: 1 });
     }
     if (!displayAgScope || Number(displayAgScope) <= 0) return '-';
     const rawPct = (Number(actInchDia || 0) / Number(displayAgScope)) * 100.0;
     const actualPct = Math.min(rawPct, 100.0);
     const weightedPct = Math.min(actualPct * 0.5, 50.0);
-    return `${weightedPct.toFixed(1)}%`;
+    return formatPercentage(weightedPct, { decimals: 1 });
   };
 
   // Dynamic rowSpan for the leftmost Project cell:

@@ -97,7 +97,7 @@ export function generateProductivityPdfFilename({
 /**
  * Capture Recharts SVG element to high-resolution PNG data URL
  */
-export async function captureChartSvgToPng(chartContainerElement, scale = 2.5) {
+export async function captureChartSvgToPng(chartContainerElement, scale = 4) {
   if (!chartContainerElement) return null;
 
   const svg = chartContainerElement.querySelector('svg.recharts-surface') || chartContainerElement.querySelector('svg');
@@ -592,8 +592,9 @@ export async function captureFullProductivityChartToImage(cardElement, options =
 
     const finalHeight = Math.ceil(clonedCard.offsetHeight || clonedCard.scrollHeight || 750);
 
-    // 10. High-resolution capture at 2x scale
-    const scale = options.scale || 2;
+    // 10. High-resolution capture (up to 4x scale within safe canvas bounds)
+    const maxCardDim = Math.max(fullWidth, finalHeight, 1);
+    const scale = options.scale || (maxCardDim * 4 <= 14000 ? 4 : Math.max(2.5, Math.floor((14000 / maxCardDim) * 10) / 10));
     const canvas = await html2canvas(clonedCard, {
       scale,
       useCORS: true,

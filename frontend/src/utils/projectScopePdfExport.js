@@ -11,6 +11,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import html2canvas from 'html2canvas';
+import { formatPercentage, normalizePercentageString } from './formatters.js';
 
 /**
  * Capture a dashboard analytics card grid (Activity Analytics or Balance Activity Analytics)
@@ -135,8 +136,10 @@ async function captureAnalyticsGridSnapshot(gridElement, { columnCount = 5, targ
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     const hostHeight = Math.ceil(host.scrollHeight || host.offsetHeight || 420);
+    const maxSnapDim = Math.max(targetWidth, hostHeight, 1);
+    const snapScale = maxSnapDim * 4 <= 14000 ? 4 : Math.max(2.5, Math.floor((14000 / maxSnapDim) * 10) / 10);
     const canvas = await html2canvas(host, {
-      scale: 2.5,
+      scale: snapScale,
       useCORS: true,
       allowTaint: false,
       backgroundColor: hostBgColor,
@@ -355,10 +358,10 @@ export async function exportProjectScopePdf({
   // Overall Progress % = Overall Spooling Completed / Overall Total Scope * 100
   const calcScopeProgress = (completed, scope, fallbackPct) => {
     if (fallbackPct !== '-' && fallbackPct !== undefined && fallbackPct !== 'N/A') {
-      return `${String(fallbackPct).replace(/%/g, '').trim()}%`;
+      return normalizePercentageString(`${String(fallbackPct).replace(/%/g, '').trim()}%`);
     }
     if (scope !== null && scope !== undefined && Number(scope) > 0 && completed !== null && completed !== undefined) {
-      return `${((Number(completed) / Number(scope)) * 100.0).toFixed(1)}%`;
+      return formatPercentage((Number(completed) / Number(scope)) * 100.0, { decimals: 1 });
     }
     return 'N/A';
   };
@@ -470,7 +473,7 @@ export async function exportProjectScopePdf({
     return [
       stage.shortName || '-',
       stage.name || '-',
-      stage.pct || '-',
+      normalizePercentageString(stage.pct || '-'),
       stage.value || '-',
       stage.agValue || '-',
       stage.ugValue || '-'

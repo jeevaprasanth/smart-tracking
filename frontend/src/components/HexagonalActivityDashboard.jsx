@@ -7,6 +7,7 @@ import {
   Edit2
 } from 'lucide-react';
 import EditScopeModal from './EditScopeModal.jsx';
+import { formatPercentage } from '../utils/formatters.js';
 
 export function formatIndianNumber(val, decimals = 0) {
   if (val === undefined || val === null || val === '') return '-';
@@ -476,7 +477,7 @@ export default function HexagonalActivityDashboard({
     ? (totalProgressSum / availableOuterWithProgress.length)
     : null;
   const avgOverallProgress = rawAvgOverallProgress !== null
-    ? Math.min(rawAvgOverallProgress, 100.0).toFixed(1)
+    ? formatPercentage(Math.min(rawAvgOverallProgress, 100.0), { decimals: 1, includeSymbol: false })
     : null;
 
   const totalIsoSheetsCount = outerHexagons.reduce((acc, h) => acc + (h.iso_sheets || 0), 0);
@@ -1022,7 +1023,7 @@ export default function HexagonalActivityDashboard({
                       fontSize="14"
                       fontWeight="800"
                     >
-                      {hex.is_available && hex.tableInchProgress !== null ? `${hex.tableInchProgress.toFixed(1)}%` : '-'}
+                      {hex.is_available && hex.tableInchProgress !== null ? formatPercentage(hex.tableInchProgress, { decimals: 1 }) : '-'}
                     </text>
                   </g>
 
@@ -1348,7 +1349,7 @@ export default function HexagonalActivityDashboard({
                       }}
                     >
                       {item.is_available && item.progress !== null
-                        ? `${Number(item.progress).toFixed(1)}%`
+                        ? formatPercentage(Number(item.progress), { decimals: 1 })
                         : '-'}
                     </div>
                   </div>

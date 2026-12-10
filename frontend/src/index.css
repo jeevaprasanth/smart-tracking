@@ -3606,7 +3606,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table {
 
-  background: #0B2033 !important;
+  background: #0B192C !important;
 
 }
 
@@ -3616,7 +3616,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table td {
 
-  border-color: rgba(96, 165, 250, 0.22) !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
 
 }
 
@@ -3624,11 +3624,11 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .header-title-row th {
 
-  background: #1F4E79 !important;
+  background: #071B30 !important;
 
   color: #FFFFFF !important;
 
-  border-bottom: 1px solid #0F2744 !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
 
 }
 
@@ -3638,11 +3638,11 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .activity-main-header {
 
-  background: #BDD7EE !important;
+  background: #12304D !important;
 
-  color: #0F2744 !important;
+  color: #BAE6FD !important;
 
-  border-bottom: 1px solid #1F4E79 !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.32) !important;
 
 }
 
@@ -3650,11 +3650,11 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .header-prog-row th {
 
-  background: #1F4E79 !important;
+  background: #071B30 !important;
 
   color: #FFFFFF !important;
 
-  border-bottom: 1px solid #0F2744 !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
 
 }
 
@@ -3662,11 +3662,11 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .header-subcols-row th {
 
-  background: #DDEBF7 !important;
+  background: #0E243C !important;
 
-  color: #000000 !important;
+  color: #E2E8F0 !important;
 
-  border-bottom: 2px solid #1F4E79 !important;
+  border-bottom: 1.5px solid rgba(56, 189, 248, 0.45) !important;
 
 }
 
@@ -3678,9 +3678,13 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-fresh,
 
-[data-theme="dark"] .cpsc-spooling-table .row-ag-rev {
+[data-theme="dark"] .cpsc-spooling-table .row-ag-rev,
 
-  background: #FFFFFF !important;
+[data-theme="dark"] .cpsc-spooling-table .row-comb-fresh,
+
+[data-theme="dark"] .cpsc-spooling-table .row-comb-rev {
+
+  background: #0F2138 !important;
 
 }
 
@@ -3692,9 +3696,15 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-fresh td,
 
-[data-theme="dark"] .cpsc-spooling-table .row-ag-rev td {
+[data-theme="dark"] .cpsc-spooling-table .row-ag-rev td,
 
-  color: #000000 !important;
+[data-theme="dark"] .cpsc-spooling-table .row-comb-fresh td,
+
+[data-theme="dark"] .cpsc-spooling-table .row-comb-rev td {
+
+  color: #E2E8F0 !important;
+
+  background: #0F2138 !important;
 
 }
 
@@ -3702,9 +3712,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-project {
 
-  background: #FFFFFF !important;
+  background: #0F2138 !important;
 
-  color: #000000 !important;
+  color: #F1F5F9 !important;
 
 }
 
@@ -3712,9 +3722,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-ug-badge {
 
-  background: #FFFFFF !important;
+  background: #0D1E33 !important;
 
-  color: #000000 !important;
+  color: #6EE7B7 !important;
 
 }
 
@@ -3722,9 +3732,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-ag-badge {
 
-  background: #FFFFFF !important;
+  background: #0D1E33 !important;
 
-  color: #000000 !important;
+  color: #38BDF8 !important;
 
 }
 
@@ -3732,9 +3742,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-scope-id {
 
-  background: #FFFFFF !important;
+  background: #0F2138 !important;
 
-  color: #000000 !important;
+  color: #F1F5F9 !important;
 
 }
 
@@ -3744,7 +3754,7 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .cell-rev-label {
 
-  color: #000000 !important;
+  color: #CBD5E1 !important;
 
 }
 
@@ -3754,9 +3764,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-total {
 
-  background: #E2EFDA !important;
+  background: #0F2E28 !important;
 
-  color: #000000 !important;
+  color: #6EE7B7 !important;
 
 }
 
@@ -3766,9 +3776,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-ag-total td {
 
-  color: #000000 !important;
+  color: #6EE7B7 !important;
 
-  background: #E2EFDA !important;
+  background: #0F2E28 !important;
 
 }
 
@@ -3776,9 +3786,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-total-scope {
 
-  background: #DDEBF7 !important;
+  background: #102B46 !important;
 
-  color: #000000 !important;
+  color: #7DD3FC !important;
 
 }
 
@@ -3786,9 +3796,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-total-scope td {
 
-  color: #000000 !important;
+  color: #7DD3FC !important;
 
-  background: #DDEBF7 !important;
+  background: #102B46 !important;
 
 }
 
@@ -3796,9 +3806,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-prog {
 
-  background: #FFFFCC !important;
+  background: #2B2412 !important;
 
-  color: #000000 !important;
+  color: #FDE68A !important;
 
 }
 
@@ -3806,9 +3816,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-prog td {
 
-  color: #000000 !important;
+  color: #FDE68A !important;
 
-  background: #FFFFCC !important;
+  background: #2B2412 !important;
 
 }
 
@@ -3816,9 +3826,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-void {
 
-  background: #DDEBF7 !important;
+  background: #12263F !important;
 
-  color: #000000 !important;
+  color: #BAE6FD !important;
 
 }
 
@@ -3826,9 +3836,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-void td {
 
-  color: #000000 !important;
+  color: #BAE6FD !important;
 
-  background: #DDEBF7 !important;
+  background: #12263F !important;
 
 }
 
@@ -3836,9 +3846,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-grand-total {
 
-  background: #FFC000 !important;
+  background: #3B2507 !important;
 
-  color: #000000 !important;
+  color: #FEF3C7 !important;
 
 }
 
@@ -3846,9 +3856,9 @@ textarea:focus {
 
 [data-theme="dark"] .cpsc-spooling-table .row-grand-total td {
 
-  color: #000000 !important;
+  color: #FEF3C7 !important;
 
-  background: #FFC000 !important;
+  background: #3B2507 !important;
 
 }
 

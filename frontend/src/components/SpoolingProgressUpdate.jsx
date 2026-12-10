@@ -5,6 +5,7 @@ import {
   BarChart2, Layers
 } from 'lucide-react';
 import { formatIndianNumber, formatTableNumber } from './CpscDashboardTable.jsx';
+import { formatPercentage } from '../utils/formatters.js';
 import Toast from './Toast.jsx';
 import { getApiBase } from '../config/api.js';
 
@@ -29,7 +30,7 @@ function formatPercentStr(val, isAvail = true) {
   const num = Number(val);
   if (isNaN(num)) return '-';
   const capped = Math.min(Math.max(num, 0), 100.0);
-  return `${capped.toFixed(1)}%`;
+  return formatPercentage(capped, { decimals: 1 });
 }
 
 export default function SpoolingProgressUpdate({
@@ -327,7 +328,6 @@ export default function SpoolingProgressUpdate({
 
   // Multi-Series Project-wise Progress Chart Data (Computed strictly from table records)
   const chartData = useMemo(() => {
-    let runningCumulativeInchDia = 0;
     return filteredAndSortedProjects.map((row, idx) => {
       const acts = row.activities || {};
 
@@ -371,8 +371,8 @@ export default function SpoolingProgressUpdate({
         ? Math.min(Math.max(Math.round(((numEalps / numScope) * 100) * 10) / 10, 0), 100)
         : null;
 
-      // Cumulative Inch Dia for Line: Cumulative (ID) mode
-      runningCumulativeInchDia += numSpool;
+      // Cumulative Inch Dia for each project independently (avoid cross-project accumulation / double counting)
+      const projectCumulativeInchDia = numSpool;
 
       return {
         id: row.id || `proj_${idx}`,
@@ -386,7 +386,7 @@ export default function SpoolingProgressUpdate({
         hasScope,
         ealpsScopePct,
         progressPct,
-        cumulativeInchDia: runningCumulativeInchDia,
+        cumulativeInchDia: projectCumulativeInchDia,
         // Raw values directly from table record for missing-value safety and exact tooltip formatting
         rawScope,
         rawEngineeringReceived: rawRel,
@@ -1476,7 +1476,7 @@ export default function SpoolingProgressUpdate({
                     color: isDark ? '#94A3B8' : '#64748B',
                     marginTop: '2px'
                   }}>
-                    {chartLineMode === 'percent' ? 'eALPS vs scope' : 'Spooling cumulative'}
+                    {chartLineMode === 'percent' ? '' : ''}
                   </div>
                 </div>
               </div>
@@ -1673,7 +1673,7 @@ export default function SpoolingProgressUpdate({
                                 lineHeight: 1.2,
                                 marginBottom: '8px'
                               }}>
-                                {ealpsPct.toFixed(1)}%
+                                {formatPercentage(ealpsPct, { decimals: 1 })}
                               </div>
                               <div style={{
                                 width: '100%',
@@ -1808,7 +1808,7 @@ export default function SpoolingProgressUpdate({
                             }}>
                               <span style={{ color: '#10B981', fontWeight: 800 }}>eALPS vs Scope:</span>
                               <span style={{ fontWeight: 800, color: '#10B981' }}>
-                                {hasScope ? `${ealpsPct.toFixed(1)}%` : 'No scope set'}
+                                {hasScope ? formatPercentage(ealpsPct, { decimals: 1 }) : 'No scope set'}
                               </span>
                             </div>
                           </div>
