@@ -1350,7 +1350,7 @@ export default function DprReportTable({
                 padding: '6px 10px',
                 border: cellBorder,
                 borderRight: cellBorder,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '12.5px',
                 color: colors.totalGreenText,
                 textAlign: 'left'
@@ -1362,7 +1362,7 @@ export default function DprReportTable({
                 padding: '6px',
                 border: cellBorder,
                 borderRight: metaBorderRight,
-                fontWeight: 400,
+                fontWeight: 700,
                 color: colors.totalGreenText,
                 fontSize: '12.5px'
               }}>
@@ -1376,17 +1376,17 @@ export default function DprReportTable({
 
                 return (
                   <React.Fragment key={act.key + '_ug_tot'}>
-                    <td style={{ padding: '6px', border: cellBorder, fontWeight: 400, color: colors.totalGreenText }}>
+                    <td style={{ padding: '6px', border: cellBorder, fontWeight: 700, color: colors.totalGreenText }}>
                       {formatDprCellNumber(ugTotIso)}
                     </td>
-                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 400, color: colors.totalGreenText }}>
+                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 700, color: colors.totalGreenText }}>
                       {formatDprCellNumber(ugTotInch)}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 700 }}>-</td>
             </tr>
 
             {/* ---------------- 4. AG FRESH ---------------- */}
@@ -1488,7 +1488,7 @@ export default function DprReportTable({
                 padding: '6px 10px',
                 border: cellBorder,
                 borderRight: cellBorder,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '12.5px',
                 color: colors.totalGreenText,
                 textAlign: 'left'
@@ -1500,7 +1500,7 @@ export default function DprReportTable({
                 padding: '6px',
                 border: cellBorder,
                 borderRight: metaBorderRight,
-                fontWeight: 400,
+                fontWeight: 700,
                 color: colors.totalGreenText,
                 fontSize: '12.5px'
               }}>
@@ -1514,17 +1514,17 @@ export default function DprReportTable({
 
                 return (
                   <React.Fragment key={act.key + '_ag_tot'}>
-                    <td style={{ padding: '6px', border: cellBorder, fontWeight: 400, color: colors.totalGreenText }}>
+                    <td style={{ padding: '6px', border: cellBorder, fontWeight: 700, color: colors.totalGreenText }}>
                       {formatDprCellNumber(agTotIso)}
                     </td>
-                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 400, color: colors.totalGreenText }}>
+                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 700, color: colors.totalGreenText }}>
                       {formatDprCellNumber(agTotInch)}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 700 }}>-</td>
             </tr>
 
             {/* ---------------- 7. TOTAL SCOPE (UG + AG) ---------------- */}
@@ -1538,7 +1538,7 @@ export default function DprReportTable({
                 padding: '8px 10px',
                 border: cellBorder,
                 borderRight: cellBorder,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '13px',
                 color: colors.scopeRowText,
                 textAlign: 'left'
@@ -1550,7 +1550,7 @@ export default function DprReportTable({
                 padding: '8px',
                 border: cellBorder,
                 borderRight: cellBorder,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '13.5px',
                 color: colors.scopeRowText
               }}>
@@ -1561,7 +1561,7 @@ export default function DprReportTable({
                 padding: '8px',
                 border: cellBorder,
                 borderRight: metaBorderRight,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '13px',
                 color: colors.scopeRowText
               }}>
@@ -1582,17 +1582,17 @@ export default function DprReportTable({
 
                 return (
                   <React.Fragment key={act.key + '_tot_scope'}>
-                    <td style={{ padding: '8px 6px', border: cellBorder, fontWeight: 400, color: colors.scopeRowText, fontSize: '13px' }}>
+                    <td style={{ padding: '8px 6px', border: cellBorder, fontWeight: 700, color: colors.scopeRowText, fontSize: '13px' }}>
                       {formatDprCellNumber(totScopeIso)}
                     </td>
-                    <td style={{ padding: '8px 6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 400, color: colors.scopeRowText, fontSize: '13px' }}>
+                    <td style={{ padding: '8px 6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 700, color: colors.scopeRowText, fontSize: '13px' }}>
                       {formatDprCellNumber(totScopeInch)}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td style={{ padding: '8px', border: cellBorder, color: colors.scopeRowText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '8px', border: cellBorder, color: colors.scopeRowText, fontWeight: 700 }}>-</td>
             </tr>
 
             {/* ---------------- 8. UG + AG ACTIVITY WISE PROGRESS % COMPLETED ---------------- */}
@@ -1607,7 +1607,7 @@ export default function DprReportTable({
                 padding: '6px 10px',
                 border: cellBorder,
                 borderRight: metaBorderRight,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '12px',
                 background: colors.progRowBg,
                 backgroundColor: colors.progRowBg,
@@ -1627,7 +1627,7 @@ export default function DprReportTable({
                       style={{
                         padding: '8px 6px',
                         border: cellBorder,
-                        fontWeight: 400,
+                        fontWeight: 700,
                         fontSize: '13px',
                         color: colors.progRowText,
                         letterSpacing: '0.3px'
@@ -1640,7 +1640,7 @@ export default function DprReportTable({
                         padding: '8px 6px',
                         border: cellBorder,
                         borderRight: groupBorderRight,
-                        fontWeight: 400,
+                        fontWeight: 700,
                         fontSize: '13px',
                         color: colors.progRowText,
                         letterSpacing: '0.3px'
@@ -1652,7 +1652,7 @@ export default function DprReportTable({
                 );
               })}
 
-              <td style={{ padding: '8px', border: cellBorder, color: colors.progRowText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '8px', border: cellBorder, color: colors.progRowText, fontWeight: 700 }}>-</td>
             </tr>
 
             {/* ---------------- 9. UG + AG VOID / DELETED (Rev-0,1,2...) ---------------- */}
@@ -1706,7 +1706,7 @@ export default function DprReportTable({
                 padding: '6px 10px',
                 border: cellBorder,
                 borderRight: metaBorderRight,
-                fontWeight: 400,
+                fontWeight: 700,
                 fontSize: '12.5px',
                 background: colors.finalRowBg,
                 backgroundColor: colors.finalRowBg,
@@ -1734,17 +1734,17 @@ export default function DprReportTable({
 
                 return (
                   <React.Fragment key={act.key + '_grand_tot'}>
-                    <td style={{ padding: '8px 6px', border: cellBorder, fontWeight: 400, color: colors.finalRowText, fontSize: '13px' }}>
+                    <td style={{ padding: '8px 6px', border: cellBorder, fontWeight: 700, color: colors.finalRowText, fontSize: '13px' }}>
                       {formatDprCellNumber(grandIso)}
                     </td>
-                    <td style={{ padding: '8px 6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 400, color: colors.finalRowText, fontSize: '13px' }}>
+                    <td style={{ padding: '8px 6px', border: cellBorder, borderRight: groupBorderRight, fontWeight: 700, color: colors.finalRowText, fontSize: '13px' }}>
                       {formatDprCellNumber(grandInch)}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td style={{ padding: '8px', border: cellBorder, color: colors.finalRowText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '8px', border: cellBorder, color: colors.finalRowText, fontWeight: 700 }}>-</td>
             </tr>
 
             {/* ==================== SECTION DIVIDER 1 ==================== */}
@@ -1864,7 +1864,7 @@ export default function DprReportTable({
                   padding: '6px 10px',
                   border: cellBorder,
                   borderRight: metaBorderRight,
-                  fontWeight: 400,
+                  fontWeight: 700,
                   fontSize: '12.5px',
                   color: colors.totalGreenText,
                   textAlign: 'center'
@@ -1878,17 +1878,17 @@ export default function DprReportTable({
                 const actData = dprHold?.[act.key]?.total;
                 return (
                   <React.Fragment key={act.key + '_hold_tot'}>
-                    <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 400 }}>
+                    <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 700 }}>
                       {formatDprCellNumber(actData?.iso_sheets ?? 0)}
                     </td>
-                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.totalGreenText, fontWeight: 400 }}>
+                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.totalGreenText, fontWeight: 700 }}>
                       {formatDprCellNumber(actData?.inchdia ?? 0)}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 700 }}>-</td>
             </tr>
 
             {/* ==================== SECTION DIVIDER 2 ==================== */}
@@ -2008,7 +2008,7 @@ export default function DprReportTable({
                   padding: '6px 10px',
                   border: cellBorder,
                   borderRight: metaBorderRight,
-                  fontWeight: 400,
+                  fontWeight: 700,
                   fontSize: '12.5px',
                   color: colors.totalGreenText,
                   textAlign: 'center'
@@ -2037,17 +2037,17 @@ export default function DprReportTable({
 
                 return (
                   <React.Fragment key={act.key + '_fmp_tot'}>
-                    <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 400 }}>
+                    <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 700 }}>
                       {formatDprCellNumber(totIso)}
                     </td>
-                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.totalGreenText, fontWeight: 400 }}>
+                    <td style={{ padding: '6px', border: cellBorder, borderRight: groupBorderRight, color: colors.totalGreenText, fontWeight: 700 }}>
                       {formatDprCellNumber(totInch)}
                     </td>
                   </React.Fragment>
                 );
               })}
 
-              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 400 }}>-</td>
+              <td style={{ padding: '6px', border: cellBorder, color: colors.totalGreenText, fontWeight: 700 }}>-</td>
             </tr>
             </>
             )}
