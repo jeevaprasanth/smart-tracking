@@ -1865,12 +1865,13 @@ export default function App() {
       {/* 2. Top Application Fixed Navbar (Clean enterprise horizontal header permanently fixed at top) */}
       <header
         id="app-top-navbar"
+        className="app-top-navbar"
         style={{
           position: 'fixed',
           top: 0,
-          left: '245px',
+          left: 'var(--sidebar-width, 245px)',
           right: 0,
-          height: '64px',
+          height: 'var(--navbar-height, 64px)',
           boxSizing: 'border-box',
           borderBottom: '1px solid var(--border-sidebar)',
           background: 'var(--bg-navbar)',
@@ -1879,10 +1880,12 @@ export default function App() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 28px',
+          padding: '0 var(--header-pad-x, 28px)',
           zIndex: 100,
           boxShadow: '0 2px 10px rgba(15, 80, 150, 0.05)',
-          whiteSpace: 'nowrap'
+          whiteSpace: 'nowrap',
+          gap: '10px',
+          transition: 'left 0.18s ease, height 0.18s ease, padding 0.18s ease'
         }}
       >
         {activeTab === 'dashboard' && dashboardData && activeProject ? (
@@ -2139,7 +2142,7 @@ export default function App() {
           height: '100vh',
           overflowY: 'auto',
           overflowX: 'hidden',
-          paddingTop: '64px',
+          paddingTop: 'var(--navbar-height, 64px)',
           boxSizing: 'border-box',
           position: 'relative'
         }}
@@ -2253,14 +2256,20 @@ export default function App() {
           </svg>
         </div>
 
-        <main style={{
-          maxWidth: isHeroPage ? '100%' : '1560px',
-          width: '100%',
-          margin: '0 auto',
-          padding: isHeroPage ? '20px 24px 24px 24px' : '28px 32px',
-          position: 'relative',
-          zIndex: 1
-        }}>
+        <main
+          className={`app-main-content ${isHeroPage ? 'is-hero' : ''}`}
+          style={{
+            maxWidth: isHeroPage ? '100%' : '1560px',
+            width: '100%',
+            margin: '0 auto',
+            padding: isHeroPage
+              ? 'var(--main-hero-pad-y, 20px) var(--main-hero-pad-x, 24px) var(--main-hero-pad-y, 24px) var(--main-hero-pad-x, 24px)'
+              : 'var(--main-pad-y, 28px) var(--main-pad-x, 32px)',
+            position: 'relative',
+            zIndex: 1,
+            boxSizing: 'border-box'
+          }}
+        >
           {startupWarning && (
             <div
               role="alert"

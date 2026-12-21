@@ -200,8 +200,8 @@ export default function Sidebar({
   };
 
   return (
-    <aside style={{
-      width: '245px',
+    <aside className="app-sidebar" style={{
+      width: 'var(--sidebar-width, 245px)',
       background: 'var(--bg-sidebar)',
       borderRight: '1px solid var(--border-color)',
       display: 'flex',
@@ -212,7 +212,9 @@ export default function Sidebar({
       position: 'sticky',
       top: 0,
       zIndex: 50,
-      flexShrink: 0
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      transition: 'width 0.18s ease, padding 0.18s ease'
     }}>
       {/* Top Section: Logo + Role Navigation */}
       <div style={{ overflowY: 'auto', paddingRight: '2px' }}>

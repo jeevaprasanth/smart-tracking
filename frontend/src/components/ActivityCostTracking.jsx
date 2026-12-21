@@ -1599,7 +1599,7 @@ export default function ActivityCostTracking({
   };
 
   return (
-    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="fade-in act-cost-page" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       {toast && (
         <Toast
           key={toast.id}
@@ -1642,6 +1642,7 @@ export default function ActivityCostTracking({
 
       {/* ==================== 4 KPI CARDS IN ONE ROW ==================== */}
       <div
+        className="act-cost-kpi-grid"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
@@ -1828,6 +1829,7 @@ export default function ActivityCostTracking({
 
       {/* ==================== TOP FILTERS: PROJECT, MONTH, ACTIVITY, CURRENCY ==================== */}
       <div
+        className="act-cost-filter-card"
         style={{
           background: 'var(--bg-card)',
           borderRadius: '14px',
@@ -1837,6 +1839,7 @@ export default function ActivityCostTracking({
         }}
       >
         <div
+          className="act-cost-filter-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(145px, 1fr) minmax(135px, 0.95fr) minmax(165px, 1.1fr) minmax(195px, 1.35fr) auto auto',
@@ -2546,9 +2549,15 @@ export default function ActivityCostTracking({
             gap: 10px;
             align-items: end;
           }
-          @media (max-width: 1180px) {
+          @media (max-width: 1599px) {
             .activity-cost-entry-grid {
-              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+              grid-template-columns: minmax(100px, 1fr) minmax(66px, 0.62fr) minmax(78px, 0.72fr) minmax(94px, 0.85fr) minmax(98px, 0.88fr) minmax(112px, 0.96fr) auto auto;
+              gap: 8px;
+            }
+          }
+          @media (max-width: 1199px) {
+            .activity-cost-entry-grid {
+              grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)) !important;
             }
           }
         `}</style>
@@ -2803,6 +2812,7 @@ export default function ActivityCostTracking({
         }}
       >
         <div
+          className="act-cost-records-toolbar"
           style={{
             padding: '14px 20px',
             borderBottom: '1px solid var(--border-color)',
@@ -2838,6 +2848,7 @@ export default function ActivityCostTracking({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search records"
                 aria-label="Search records"
+                className="act-cost-search-input"
                 style={{
                   width: '215px',
                   height: '34px',
@@ -2908,8 +2919,9 @@ export default function ActivityCostTracking({
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
+        <div className="act-cost-table-scroll" style={{ overflowX: 'auto' }}>
           <table
+            className="act-cost-records-table"
             style={{
               width: '100%',
               borderCollapse: 'collapse',

@@ -6,11 +6,61 @@
 
 
 
-  /* Layout Dimensions */
+  /* Layout Dimensions (Desktop >= 1600px default — preserves approved desktop design) */
 
   --sidebar-width: 245px;
 
   --navbar-height: 64px;
+
+  --main-pad-y: 28px;
+
+  --main-pad-x: 32px;
+
+  --main-hero-pad-y: 20px;
+
+  --main-hero-pad-x: 24px;
+
+  --nav-item-pad-y: 11px;
+
+  --nav-item-pad-x: 14px;
+
+  --nav-font-size: 13.5px;
+
+  --nav-section-size: 13px;
+
+  --nav-gap: 12px;
+
+  --nav-icon-size: 18px;
+
+  --header-pad-x: 28px;
+
+  --header-tab-pad-y: 7px;
+
+  --header-tab-pad-x: 16px;
+
+  --header-tab-font: 12.5px;
+
+  --page-title-size: 21px;
+
+  --card-pad-y: 15px;
+
+  --card-pad-x: 18px;
+
+  --card-icon-box: 44px;
+
+  --control-font-size: 13px;
+
+  --control-pad-y: 9px;
+
+  --control-pad-x: 12px;
+
+  --table-font-size: 12.5px;
+
+  --table-head-font-size: 10.5px;
+
+  --table-cell-pad-y: 10px;
+
+  --table-cell-pad-x: 12px;
 
 
 
@@ -4480,5 +4530,296 @@ textarea:focus {
 
   .ui-skeleton-shimmer {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   ADAPTIVE RESPONSIVE SCALING SYSTEM (DESKTOP / LAPTOP / SMALL WINDOWS)
+   - Desktop (>= 1600px): Approved original design tokens preserved 100%
+   - Standard Laptop (1280px - 1599px): Proportional ~88-92% compact sizing
+   - Smaller Windows (<= 1279px): Tighter sizing + clean wrapping/scroll
+   NOTE: No transform: scale() or CSS zoom used anywhere.
+   ========================================================================== */
+
+/* Standard Laptop Tier (1280px - 1599px: covers 1536x864, 1440x900, 1366x768, 1280x800, 1280x720) */
+@media (max-width: 1599px) {
+  :root {
+    --sidebar-width: 215px;
+    --navbar-height: 56px;
+    --main-pad-y: 18px;
+    --main-pad-x: 20px;
+    --main-hero-pad-y: 14px;
+    --main-hero-pad-x: 16px;
+    --nav-item-pad-y: 8px;
+    --nav-item-pad-x: 11px;
+    --nav-font-size: 12.2px;
+    --nav-section-size: 11.5px;
+    --nav-gap: 9px;
+    --nav-icon-size: 16px;
+    --header-pad-x: 16px;
+    --header-tab-pad-y: 5px;
+    --header-tab-pad-x: 11px;
+    --header-tab-font: 11.5px;
+    --page-title-size: 18px;
+    --card-pad-y: 11px;
+    --card-pad-x: 13px;
+    --card-icon-box: 36px;
+    --control-font-size: 11.8px;
+    --control-pad-y: 7px;
+    --control-pad-x: 9px;
+    --table-font-size: 11px;
+    --table-head-font-size: 9.5px;
+    --table-cell-pad-y: 7px;
+    --table-cell-pad-x: 7px;
+  }
+
+  /* Sidebar */
+  .app-sidebar {
+    padding: 16px 10px !important;
+  }
+
+  .app-sidebar h1 {
+    font-size: 16.5px !important;
+  }
+
+  .app-sidebar nav button {
+    padding: var(--nav-item-pad-y) var(--nav-item-pad-x) !important;
+    font-size: var(--nav-font-size) !important;
+    border-radius: 9px !important;
+  }
+
+  .app-sidebar nav button svg {
+    width: var(--nav-icon-size) !important;
+    height: var(--nav-icon-size) !important;
+  }
+
+  /* Top Header Navbar */
+  .app-top-navbar {
+    padding: 0 var(--header-pad-x) !important;
+    gap: 8px !important;
+  }
+
+  .app-top-navbar button {
+    padding: var(--header-tab-pad-y) var(--header-tab-pad-x) !important;
+    font-size: var(--header-tab-font) !important;
+  }
+
+  .app-top-navbar svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .app-top-navbar > div {
+    font-size: 12px !important;
+    gap: 8px !important;
+  }
+
+  /* Main Workspace Content */
+  .app-main-content {
+    padding: var(--main-pad-y) var(--main-pad-x) !important;
+  }
+
+  .app-main-content.is-hero {
+    padding: var(--main-hero-pad-y) var(--main-hero-pad-x) !important;
+  }
+
+  /* Activity Cost Tracking */
+  .act-cost-page {
+    gap: 10px !important;
+  }
+
+  .act-cost-page h2 {
+    font-size: var(--page-title-size) !important;
+  }
+
+  .act-cost-page h3 {
+    font-size: 13.5px !important;
+  }
+
+  .act-cost-kpi-grid {
+    gap: 10px !important;
+  }
+
+  .act-cost-kpi-grid > div {
+    padding: var(--card-pad-y) var(--card-pad-x) !important;
+    gap: 10px !important;
+    border-radius: 12px !important;
+  }
+
+  .act-cost-kpi-grid > div > div:first-child {
+    width: var(--card-icon-box) !important;
+    height: var(--card-icon-box) !important;
+    border-radius: 9px !important;
+  }
+
+  .act-cost-kpi-grid > div > div:first-child svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .act-cost-kpi-grid > div > div:last-child > div:first-child {
+    font-size: 11px !important;
+  }
+
+  .act-cost-kpi-grid > div > div:last-child > div:last-child {
+    font-size: 17px !important;
+  }
+
+  .act-cost-filter-card {
+    padding: 10px 13px !important;
+    border-radius: 12px !important;
+  }
+
+  .act-cost-filter-grid {
+    grid-template-columns: minmax(110px, 1fr) minmax(105px, 0.92fr) minmax(128px, 1.05fr) minmax(150px, 1.25fr) auto auto !important;
+    gap: 8px !important;
+  }
+
+  .act-cost-page label {
+    font-size: 10px !important;
+    margin-bottom: 4px !important;
+    gap: 4px !important;
+  }
+
+  .act-cost-page input,
+  .act-cost-page select {
+    font-size: var(--control-font-size) !important;
+    padding-top: var(--control-pad-y) !important;
+    padding-bottom: var(--control-pad-y) !important;
+    border-radius: 8px !important;
+  }
+
+  .act-cost-page button {
+    font-size: 11.5px !important;
+  }
+
+  .act-cost-records-toolbar {
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
+
+  .act-cost-search-input {
+    width: 170px !important;
+    height: 30px !important;
+    font-size: 11.5px !important;
+  }
+
+  .act-cost-records-table {
+    font-size: var(--table-font-size) !important;
+  }
+
+  .act-cost-records-table thead tr {
+    font-size: var(--table-head-font-size) !important;
+  }
+
+  .act-cost-records-table th,
+  .act-cost-records-table td {
+    padding: var(--table-cell-pad-y) var(--table-cell-pad-x) !important;
+  }
+
+  /* CPSC Status & DPR Status Tables */
+  .cpsc-spooling-table th,
+  .cpsc-spooling-table td {
+    padding: 4px 3.5px !important;
+    font-size: clamp(9.5px, 0.78vw, 11.5px) !important;
+    line-height: 1.2 !important;
+  }
+
+  .dpr-report-container .dpr-table-viewport {
+    overflow-x: auto !important;
+  }
+
+  .dpr-report-container .dpr-table-viewport .dpr-engineering-table th,
+  .dpr-report-container .dpr-table-viewport .dpr-engineering-table td {
+    padding: 3px 2.5px !important;
+    font-size: clamp(8.5px, 0.7vw, 10.5px) !important;
+  }
+
+  /* KPI Gradient Cards across Dashboard */
+  .colorful-kpi-card {
+    padding: 12px 13px !important;
+    border-radius: 13px !important;
+  }
+
+  .colorful-icon-box {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 9px !important;
+  }
+
+  /* Project Cards */
+  .project-card-glass {
+    min-width: 280px !important;
+    padding: 13px 14px 12px !important;
+  }
+}
+
+/* Smaller Laptop / Window Tier (<= 1279px: covers 1024x768 and resized windows) */
+@media (max-width: 1279px) {
+  :root {
+    --sidebar-width: 190px;
+    --navbar-height: 52px;
+    --main-pad-y: 14px;
+    --main-pad-x: 14px;
+    --main-hero-pad-y: 12px;
+    --main-hero-pad-x: 12px;
+    --nav-item-pad-y: 7px;
+    --nav-item-pad-x: 9px;
+    --nav-font-size: 11.5px;
+    --nav-section-size: 10.5px;
+    --nav-gap: 7px;
+    --nav-icon-size: 15px;
+    --header-pad-x: 12px;
+    --header-tab-pad-y: 4px;
+    --header-tab-pad-x: 8px;
+    --header-tab-font: 11px;
+    --page-title-size: 16.5px;
+    --card-pad-y: 10px;
+    --card-pad-x: 11px;
+    --card-icon-box: 32px;
+    --control-font-size: 11.2px;
+    --control-pad-y: 6px;
+    --control-pad-x: 8px;
+    --table-font-size: 10.5px;
+    --table-head-font-size: 9px;
+    --table-cell-pad-y: 6px;
+    --table-cell-pad-x: 6px;
+  }
+
+  .app-top-navbar {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .act-cost-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .act-cost-filter-grid {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)) !important;
+  }
+
+  .act-cost-records-table {
+    min-width: 980px;
+  }
+
+  .dpr-report-container .dpr-table-viewport .dpr-engineering-table {
+    min-width: 1040px !important;
+  }
+
+  .cpsc-spooling-table {
+    min-width: 960px !important;
+  }
+
+  .project-card-glass {
+    min-width: 240px !important;
+  }
+}
+
+/* Short-Height Laptop Viewports (e.g., 1366x768, 1280x720) */
+@media (max-height: 820px) and (min-width: 1024px) {
+  .app-sidebar {
+    padding-top: 14px !important;
+    padding-bottom: 12px !important;
   }
 }
